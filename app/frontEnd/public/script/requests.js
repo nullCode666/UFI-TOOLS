@@ -7,7 +7,7 @@ let KANO_TOKEN = null
 let ACCEPT_TERMS = false
 let KANO_COOKIE = null
 
-let loginMethod = localStorage.getItem('login_method') == "1" ? "1" : "0"; //1新方法，0旧方法
+let loginMethod = localStorage.getItem('login_method') === "0" ? "0" : "1"; //1新方法，0旧方法
 
 const originFetch = window.fetch;
 

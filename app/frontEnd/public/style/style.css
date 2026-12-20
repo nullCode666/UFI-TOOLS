@@ -1072,6 +1072,83 @@ input[type='range'] {
   border-radius: 6px;
 }
 
+.auth-status {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  flex-shrink: 0;
+  padding: 2px 8px;
+  border: 1px solid transparent;
+  border-radius: 999px;
+  background: var(--dark-tag-color);
+  color: var(--dark-text-color);
+  font-size: 0.68rem;
+  font-weight: 600;
+  line-height: 1.6;
+  white-space: nowrap;
+  user-select: none;
+  -webkit-user-select: none;
+  transition: color 0.2s, background-color 0.2s, border-color 0.2s;
+}
+
+.auth-status::before {
+  content: "";
+  width: 6px;
+  height: 6px;
+  border-radius: 50%;
+  background: #9ca3af;
+  box-shadow: 0 0 6px currentColor;
+}
+
+.auth-status[data-state="online"] {
+  color: #86efac;
+  background: rgba(34, 197, 94, 0.14);
+  border-color: rgba(134, 239, 172, 0.3);
+}
+
+.auth-status[data-state="online"]::before {
+  background: #4ade80;
+}
+
+.auth-status[data-state="checking"] {
+  color: #7dd3fc;
+  background: rgba(56, 189, 248, 0.12);
+  border-color: rgba(125, 211, 252, 0.28);
+}
+
+.auth-status[data-state="checking"]::before {
+  background: #38bdf8;
+  animation: auth-status-pulse 1.2s ease-in-out infinite;
+}
+
+.auth-status[data-state="expired"] {
+  color: #fdba74;
+  background: rgba(251, 146, 60, 0.14);
+  border-color: rgba(253, 186, 116, 0.3);
+}
+
+.auth-status[data-state="expired"]::before {
+  background: #fb923c;
+}
+
+@keyframes auth-status-pulse {
+  50% {
+    opacity: 0.35;
+  }
+}
+
+#tokenModal button[disabled] {
+  opacity: 0.55;
+  cursor: wait;
+  pointer-events: none;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .auth-status[data-state="checking"]::before {
+    animation: none;
+  }
+}
+
 .cpu-card .signal_bar {
   display: inline-block;
   overflow: hidden;

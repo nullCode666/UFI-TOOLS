@@ -57,7 +57,7 @@ android {
         targetSdk = 33
         // 动态生成 versionCode 为 yyyyMMdd 格式
         versionCode = SimpleDateFormat("yyyyMMdd").format(Date()).toInt()
-        versionName = "4.1.6"
+        versionName = "4.1.6-custom.1"
         testInstrumentationRunner = "androidx.test.runner.AndroidJUnitRunner"
     }
 
@@ -105,7 +105,7 @@ android {
             variant.outputs.all {
                 val output = this as BaseVariantOutputImpl
 
-                val appName = "UFI-TOOLS_WEB"
+                val appName = "UFI-TOOLS_WEB_CUSTOM"
                 val versionName = variant.versionName ?: variant.versionCode
                 val versionCode = variant.versionCode
                 val date = SimpleDateFormat("HHmm").format(Date())

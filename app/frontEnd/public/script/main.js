@@ -41,6 +41,27 @@ const MODEL = document.querySelector("#MODEL")
 let QORS_MESSAGE = null
 let smsSender = null
 let psw_fail_num = 0;
+const authStore = window.UFIRuntime.createAuthStore(window.localStorage, { crypto: window.CryptoJS })
+
+const AUTH_STATE_LABELS = Object.freeze({
+    guest: ['auth_state_guest', '未登录'],
+    checking: ['auth_state_checking', '正在验证…'],
+    online: ['auth_state_online', '已登录'],
+    expired: ['auth_state_expired', '登录已失效']
+})
+
+function setAuthState(state) {
+    const normalized = AUTH_STATE_LABELS[state] ? state : 'guest'
+    const el = document.querySelector('#AUTH_STATUS')
+    if (!el) return
+    const [key, fallback] = AUTH_STATE_LABELS[normalized]
+    el.dataset.state = normalized
+    el.setAttribute('data-i18n', key)
+    el.textContent = t(key, fallback)
+}
+
+// Avoid flashing "未登录" while an existing session or remembered login is restored.
+setAuthState(authStore.hasActive() || authStore.readRemembered() ? 'checking' : 'guest')
 
 // 初始化全局数据代理对象
 window.UFI_DATA = new Proxy({}, {
@@ -138,14 +159,12 @@ const needToken = async (shouldThrowError = false, fetchMaxRetries = 3) => {
         }
     }
 
-    let tkInput = document.querySelector('#TOKEN')
-    let tkLabel = document.querySelector("#TOKEN_LABEL")
-    if (isNeedToken) {
-        tkInput && (tkInput.style.display = "")
-        tkLabel && (tkLabel.style.display = "")
-    } else {
-        tkInput && (tkInput.style.display = "none")
-        tkLabel && (tkLabel.style.display = "none")
+    // Hide the complete token layer, including its visibility toggle button.
+    // Leaving the eye button visible was the stray icon in earlier releases.
+    for (const selector of ['#TOKEN_LABEL', '#TOKEN_ROW', '#TOKEN_NOTE_1', '#TOKEN_NOTE_2']) {
+        const el = document.querySelector(selector)
+        if (!el) continue
+        el.style.display = isNeedToken ? (selector === '#TOKEN_ROW' ? 'flex' : '') : 'none'
     }
 };
 
@@ -494,42 +513,101 @@ function main_func() {
     }
 
     let toastTimer = null
-    const onTokenConfirm = debounce(async () => {
-        const createTimer = () => setTimeout(() => {
-            createToast(t('toast_logining'), 'pink')
-        }, 2000)
-        // psw_fail_num_str
+    let loginInFlight = false
+    let loginMode = 'normal'
+    const DEFAULT_FACTORY_ADMIN_PASSWORD = 'Wa@9w+YWRtaW4='
+
+    const setLoginBusy = (busy) => {
+        const confirmBtn = document.querySelector('#LOGIN_CONFIRM')
+        const defaultPwdBtn = document.querySelector('#DEFAULT_PWD_BTN')
+        if (confirmBtn) {
+            confirmBtn.disabled = !!busy
+            confirmBtn.setAttribute('aria-busy', busy ? 'true' : 'false')
+        }
+        if (defaultPwdBtn) defaultPwdBtn.disabled = !!busy
+    }
+
+    const setElementVisible = (selector, visible, display = '') => {
+        const el = document.querySelector(selector)
+        if (el) el.style.display = visible ? display : 'none'
+    }
+
+    // "normal" shows both credential layers (the token layer only when enabled).
+    // "factory" fills the default device password and hides that already-filled field.
+    const syncLoginFieldVisibility = () => {
+        const showToken = !!isNeedToken
+        const showPassword = loginMode === 'normal' || !isNeedToken
+        setElementVisible('#TOKEN_LABEL', showToken)
+        setElementVisible('#TOKEN_ROW', showToken, 'flex')
+        setElementVisible('#TOKEN_NOTE_1', showToken)
+        setElementVisible('#TOKEN_NOTE_2', showToken)
+        setElementVisible('#token_div_label2', showPassword)
+        setElementVisible('#PWD_BLK', showPassword, 'flex')
+        setElementVisible('#TOKEN_NOTE_3', showPassword)
+    }
+
+    const syncLoginMethodSelect = () => {
+        const select = document.querySelector('#login_method')
+        if (select) select.value = authStore.getLoginMethod()
+    }
+
+    const setLoginFormValues = ({ password = '', rawToken = '', remember = false } = {}) => {
+        const tokenInput = document.querySelector('#TOKEN')
+        const pwdInput = document.querySelector('#PWDINPUT')
+        const rememberInput = document.querySelector('#loginRememberMe')
+        if (tokenInput) tokenInput.value = rawToken
+        if (pwdInput) pwdInput.value = password
+        if (rememberInput) rememberInput.checked = !!remember
+    }
+
+    const fillLoginFormFromRemembered = () => {
+        const remembered = authStore.readRemembered({ requireToken: false })
+        if (!remembered) return false
+        setLoginFormValues({ password: remembered.password, rawToken: remembered.rawToken, remember: true })
+        syncLoginMethodSelect()
+        return true
+    }
+
+    /**
+     * Single login pipeline shared by manual confirmation and automatic restore.
+     * It validates credentials, persists the session atomically and updates the UI state.
+     */
+    const performLogin = async ({ password: passwordInput, rawToken: rawTokenInput, remember, source = 'manual' } = {}) => {
+        if (loginInFlight) return false
+        const password = typeof passwordInput === 'string' ? passwordInput.trim() : ''
+        const rawToken = typeof rawTokenInput === 'string' ? rawTokenInput.trim() : ''
+        if (!password) {
+            createToast(t('toast_please_input_pwd'), 'red')
+            return false
+        }
+
+        const isAutomatic = source === 'auto'
+        const createTimer = () => setTimeout(() => createToast(t('toast_logining'), 'pink'), 2000)
+        toastTimer && clearTimeout(toastTimer)
+        loginInFlight = true
+        setLoginBusy(true)
+        setAuthState('checking')
+        toastTimer = createTimer()
+
         try {
-            // 检测登录方法
-            const login_method = document.querySelector('#login_method')
-            if (login_method) {
-                loginMethod = login_method.value == '1' ? "1" : "0"
-                //持久化
-                localStorage.setItem('login_method', loginMethod)
-            }
-            toastTimer && clearTimeout(toastTimer)
             createToast(t('toast_login_checking'), '', 2000)
-            toastTimer = createTimer()
             await needToken()
-            toastTimer && clearTimeout(toastTimer)
-            let tokenInput = document.querySelector('#TOKEN')
-            let pwdInput = document.querySelector('#PWDINPUT')
-            let token = tokenInput && (tokenInput.value)
-            let password = pwdInput && (pwdInput.value)
-            if (!password || !password?.trim()) return createToast(t('toast_please_input_pwd'), 'red')
-            KANO_PASSWORD = password.trim()
-            if (isNeedToken) {
-                if (!token || !token?.trim()) return createToast(t('toast_please_input_token'), 'red')
+            syncLoginFieldVisibility()
+            if (isNeedToken && !rawToken) {
+                toastTimer && clearTimeout(toastTimer)
+                createToast(t('toast_please_input_token'), 'red')
+                if (isAutomatic) out('guest')
+                else setAuthState(authStore.hasActive() ? 'online' : 'guest')
+                return false
             }
-            KANO_TOKEN = SHA256(token.trim()).toLowerCase()
+
+            KANO_PASSWORD = password
+            KANO_TOKEN = SHA256(rawToken).toLowerCase()
             common_headers.authorization = KANO_TOKEN
 
-            const data = new URLSearchParams({
-                cmd: 'psw_fail_num_str,login_lock_time'
-            })
+            const data = new URLSearchParams({ cmd: 'psw_fail_num_str,login_lock_time' })
             data.append('isTest', 'false')
             data.append('_', Date.now())
-            toastTimer = createTimer()
             const res = await fetchWithTimeout(KANO_baseURL + "/goform/goform_get_cmd_process?" + data.toString(), {
                 method: "GET",
                 headers: {
@@ -541,88 +619,158 @@ function main_func() {
 
             if (res.status != 200) {
                 if (res.status == 401) {
-                    return createToast(t('toast_token_failed'), 'red')
+                    createToast(t('toast_token_failed'), 'red')
+                    authStore.clearActive()
+                    if (isAutomatic) out('guest')
+                    else setAuthState('guest')
+                    return false
                 }
-                throw new Error(res.status + "：" + t('toast_login_failed_catch'), 'red')
+                throw new Error(res.status + "：" + t('toast_login_failed_catch'))
             }
 
             toastTimer = createTimer()
-            let { psw_fail_num_str, login_lock_time } = await res.json()
+            const { psw_fail_num_str, login_lock_time } = await res.json()
             toastTimer && clearTimeout(toastTimer)
 
             if (psw_fail_num_str == '0' && login_lock_time != '0') {
                 createToast(`${t('toast_pwd_failed_limit')}${login_lock_time}S`, 'red')
-                out()
-                toastTimer = createTimer()
+                out('guest')
                 await needToken()
-                toastTimer && clearTimeout(toastTimer)
-                return null
+                syncLoginFieldVisibility()
+                return false
             }
+
+            toastTimer = createTimer()
             const cookie = await login()
             toastTimer && clearTimeout(toastTimer)
             if (!cookie) {
                 createToast(t('toast_pwd_failed') + (psw_fail_num_str != undefined ? ` ${t('toast_pwd_failed_count')}：${psw_fail_num_str}` : ''), 'red')
-                out()
-                toastTimer = createTimer()
+                out('guest')
                 await needToken()
-                toastTimer && clearTimeout(toastTimer)
-                return null
+                syncLoginFieldVisibility()
+                return false
             }
-            //更新后端ADMIN_PWD字段
-            const update_res = await updateAdminPsw(password.trim())
+
+            // Keep the Android service's ADMIN_PWD mirror in sync for background tasks.
+            const update_res = await updateAdminPsw(password)
             if (!update_res || update_res.result != 'success') {
                 console.error('Update admin password failed:', update_res ? update_res.message : 'No response');
             }
+
+            const tokenHash = SHA256(rawToken).toLowerCase()
+            const persisted = authStore.writeActive(password, tokenHash)
+            KANO_PASSWORD = password
+            KANO_TOKEN = tokenHash
+            common_headers.authorization = KANO_TOKEN
+            if (remember) {
+                if (!authStore.remember(password, rawToken)) console.error('Persist remembered login failed')
+            } else {
+                authStore.forget()
+            }
+
+            status_login_try_times = 0
+            setAuthState('online')
             createToast(t('toast_login_success'), 'green')
-            localStorage.setItem('kano_sms_pwd', password.trim())
-            localStorage.setItem('kano_sms_token', SHA256(token.trim()).toLowerCase())
+            if (!persisted) createToast(t('toast_session_not_persisted'), 'red', 8000)
             closeModal('#tokenModal')
             initRenderMethod()
             initMessage()
-            //记住密码
-            const loginRememberMe = document.querySelector('#loginRememberMe')
-            if (loginRememberMe && loginRememberMe.checked) {
-                //AES加密存储密码
-                if (CryptoJS) {
-                    const payload = CryptoJS.AES.encrypt(`${password.trim()}<kano_CryptoJS_split>${token.trim()}`, 'kano_secret_key_1145141919810721')
-                    localStorage.setItem('kano_remembered_loginfo', payload)
-                }
-            } else if (loginRememberMe && !loginRememberMe.checked) {
-                localStorage.removeItem('kano_remembered_loginfo')
-            }
-        }
-        catch (e) {
+            return true
+        } catch (e) {
             toastTimer && clearTimeout(toastTimer)
+            console.error('Login failed:', e && e.message ? e.message : e)
             createToast(t('toast_login_failed_catch'), 'red')
+            if (isAutomatic) out('guest')
+            else setAuthState(authStore.hasActive() ? 'online' : 'guest')
+            return false
+        } finally {
+            toastTimer && clearTimeout(toastTimer)
+            toastTimer = null
+            loginInFlight = false
+            setLoginBusy(false)
+            syncLoginFieldVisibility()
         }
+    }
+
+    const onTokenConfirm = debounce(() => {
+        if (loginInFlight) return
+        const loginMethodEl = document.querySelector('#login_method')
+        if (loginMethodEl) {
+            loginMethod = authStore.setLoginMethod(loginMethodEl.value)
+        }
+        const tokenInput = document.querySelector('#TOKEN')
+        const pwdInput = document.querySelector('#PWDINPUT')
+        const rememberInput = document.querySelector('#loginRememberMe')
+        void performLogin({
+            password: pwdInput ? pwdInput.value : '',
+            rawToken: tokenInput ? tokenInput.value : '',
+            remember: !!(rememberInput && rememberInput.checked),
+            source: 'manual'
+        })
     }, 200)
 
     let timer_out = null
-    function out() {
+    function out(reason = 'guest') {
         smsSender && smsSender()
-        localStorage.removeItem('kano_sms_pwd')
-        localStorage.removeItem('kano_sms_token')
+        smsSender = null
+        authStore.clearActive()
+        KANO_PASSWORD = null
+        KANO_TOKEN = null
+        common_headers.authorization = null
         closeModal('#smsList')
         clearTimeout(timer_out)
+        loginMode = 'normal'
+        fillLoginFormFromRemembered()
+        syncLoginFieldVisibility()
+        setAuthState(reason === 'expired' ? 'expired' : 'guest')
         timer_out = setTimeout(() => {
             showModal('#tokenModal')
         }, 320);
     }
 
     let initRequestData = async () => {
-        const PWD = localStorage.getItem('kano_sms_pwd')
-        const TOKEN = localStorage.getItem('kano_sms_token')
-        if (!PWD) {
-            return false
-        }
-        if (isNeedToken && !TOKEN) {
-            return false
-        }
-        KANO_TOKEN = TOKEN
+        const session = authStore.readActive(isNeedToken)
+        if (!session) return false
+        KANO_TOKEN = session.token
         common_headers.authorization = KANO_TOKEN
-        KANO_PASSWORD = PWD
+        KANO_PASSWORD = session.password
         return true
     }
+
+    let loginRestoreAttempted = false
+    const restoreRememberedLogin = async () => {
+        if (loginRestoreAttempted) return false
+        loginRestoreAttempted = true
+
+        const session = authStore.readActive(isNeedToken)
+        if (session) {
+            KANO_TOKEN = session.token
+            common_headers.authorization = KANO_TOKEN
+            KANO_PASSWORD = session.password
+            setAuthState('checking')
+            return true
+        }
+
+        const remembered = authStore.readRemembered({ requireToken: isNeedToken })
+        if (!remembered) {
+            setAuthState(authStore.hasActive() ? 'expired' : 'guest')
+            return false
+        }
+
+        setLoginFormValues({ password: remembered.password, rawToken: remembered.rawToken, remember: true })
+        syncLoginMethodSelect()
+        setAuthState('checking')
+        return await performLogin({
+            password: remembered.password,
+            rawToken: remembered.rawToken,
+            remember: true,
+            source: 'auto'
+        })
+    }
+
+    syncLoginMethodSelect()
+    syncLoginFieldVisibility()
+    void restoreRememberedLogin()
 
     let getSms = async () => {
         if (!(await initRequestData())) {
@@ -769,7 +917,7 @@ function main_func() {
             cachedSmsRes = safeClone(res)
         } else {
             if (isFirstRender == true) {
-                return
+                return false
             }
             res = cachedSmsRes
         }
@@ -820,7 +968,8 @@ function main_func() {
             }).join('')
         } else {
             if (!res) {
-                return createToast(t('client_mgmt_fetch_error'), 'red')
+                createToast(t('client_mgmt_fetch_error'), 'red')
+                return false
                 // out()
             }
             list.innerHTML = ` <li> <h2 style="padding: 30px;text-align:center;">${t('no_sms')}</h2></li >`
@@ -866,7 +1015,7 @@ function main_func() {
     let handlerStatusRender = async (flag = false) => {
         const status = document.querySelector('#STATUS')
         if (flag) {
-            const TOKEN = localStorage.getItem('kano_sms_token')
+            const TOKEN = authStore.readActive(false)?.token
             if (!TOKEN && isNeedToken) {
                 return false
             }
@@ -892,7 +1041,7 @@ function main_func() {
                 createToast(t('toast_login_to_get_data'), 'pink')
                 isNotLoginOnce = false
             }
-            return
+            return false
         }
         if (res) {
             if (res.is_reached_data_flow_limit && !data_limit_toast_shown) {
@@ -903,41 +1052,39 @@ function main_func() {
             if (res.loginfo && res.loginfo != 'ok') {
                 try {
                     if (await initRequestData()) {
+                        setAuthState('checking')
                         console.log('Login timeout keep login...');
                         //清除diag imei的缓存
                         resetDiagImeiCache()
                         const res = await login()
-                        if (res === null) {
+                        if (!res) {
                             console.log('Login faild, try again...');
                             status_login_try_times += 1
                         }
                         if (res) {
+                            status_login_try_times = 0
+                            setAuthState('online')
                             initRenderMethod()
                         }
                         if (status_login_try_times >= 3) {
                             createToast(t('toast_login_expired'), 'red')
-                            out()
+                            out('expired')
                             isFirstRender = true
                             lastRequestSmsIds = null
-                            localStorage.removeItem('kano_sms_pwd')
-                            localStorage.removeItem('kano_sms_token')
-                            KANO_TOKEN = null
-                            common_headers.authorization = null
                             initRenderMethod()
                             status_login_try_times = 0
-                            return
+                            return true
                         }
-                        //立即重新执行函数
-                        handlerStatusRender()
-                        if (typeof StopStatusRenderTimer == 'function') {
-                            StopStatusRenderTimer()
-                            StopStatusRenderTimer = requestInterval(() => handlerStatusRender(), REFRESH_TIME)
-                        }
-                        return //跳过本次渲染
+                        // The scheduler starts the next attempt only after this
+                        // one has finished, so recovery can never stack requests.
+                        return true //跳过本次渲染
                     }
                 } catch (e) {
                     console.error("handlerStatusRender retry error:", e)
                 }
+            } else if (authStore.hasActive() && (!res.loginfo || res.loginfo === 'ok')) {
+                status_login_try_times = 0
+                setAuthState('online')
             }
 
             //如果打开了高级功能，且用户已经处于改串后不显串状态，则使用强力查串补充串号显示
@@ -1099,10 +1246,21 @@ function main_func() {
             })
             html += `</p></li>`
             status && (status.innerHTML = html)
+            return true
         }
     }
-    handlerStatusRender(true)
-    StopStatusRenderTimer = requestInterval(() => handlerStatusRender(), REFRESH_TIME)
+    // One owner for the status loop. Even the bootstrap request goes through
+    // the scheduler so a slow first response cannot overlap the first tick.
+    const startStatusPolling = ({ immediate = false } = {}) => {
+        typeof StopStatusRenderTimer === 'function' && StopStatusRenderTimer()
+        let showLoading = !!immediate
+        StopStatusRenderTimer = requestInterval(() => {
+            const first = showLoading
+            showLoading = false
+            return handlerStatusRender(first)
+        }, REFRESH_TIME, { backoff: true, immediate: !!immediate })
+    }
+    startStatusPolling({ immediate: true })
 
     //检查usb调试状态
     let handlerADBStatus = async () => {
@@ -1253,7 +1411,7 @@ function main_func() {
             isFirstRender = true
             lastRequestSmsIds = null
             handleSmsRender()
-            smsSender = requestInterval(() => handleSmsRender(), 2000)
+            smsSender = requestInterval(() => handleSmsRender(), 2000, { backoff: true })
         }
     }
 
@@ -1265,10 +1423,12 @@ function main_func() {
     clearBtn.onclick = async () => {
         isFirstRender = true
         lastRequestSmsIds = null
-        localStorage.removeItem('kano_sms_pwd')
-        localStorage.removeItem('kano_sms_token')
+        smsSender && smsSender()
+        smsSender = null
+        authStore.clearActive()
         KANO_TOKEN = null
         common_headers.authorization = null
+        setAuthState('guest')
         initRenderMethod()
         //退出登录请求
         try {
@@ -1277,33 +1437,10 @@ function main_func() {
             })
         } catch { }
         await needToken()
-        const label = document.querySelector("#token_div_label2")
-        const tokenEl = document.querySelector("#PWD_BLK")
+        loginMode = 'normal'
+        syncLoginFieldVisibility()
+        fillLoginFormFromRemembered()
         const pwdEl = document.querySelector("#PWDINPUT")
-        const tokenInput = document.querySelector("#TOKEN")
-        label.style.display = ""
-        tokenEl.style.display = "flex"
-        //填充密码
-        if (CryptoJS) {
-            const str = localStorage.getItem('kano_remembered_loginfo')
-            if (str) {
-                try {
-                    const bytes = CryptoJS.AES.decrypt(str, 'kano_secret_key_1145141919810721')
-                    const originalText = bytes.toString(CryptoJS.enc.Utf8)
-                    const [remembered_password, remembered_token] = originalText.split('<kano_CryptoJS_split>')
-                    if (remembered_password && remembered_token) {
-                        pwdEl.value = remembered_password
-                        tokenInput.value = remembered_token
-                        const loginRememberMe = document.querySelector('#loginRememberMe')
-                        if (loginRememberMe) {
-                            loginRememberMe.checked = true
-                        }
-                    }
-                } catch (e) {
-                    console.error('Error decrypting remembered login info:', e)
-                }
-            }
-        }
         if (pwdEl && pwdEl.value.trim() == "Wa@9w+YWRtaW4=") {
             const loginMethodEl = document.querySelector("#login_method")
             console.log("Admin login method detected, switch to password input")
@@ -2120,12 +2257,16 @@ function main_func() {
     }
 
     const startRefresh = () => {
-        StopStatusRenderTimer = requestInterval(() => handlerStatusRender(), REFRESH_TIME)
+        // Replace any existing loops so repeated starts never stack timers.
+        typeof QORSTimer === 'function' && QORSTimer()
+        startStatusPolling()
         QORSTimer = requestInterval(() => { QOSRDPCommand("AT+CGEQOSRDP=1") }, 10000)
     }
     const stopRefresh = () => {
-        StopStatusRenderTimer && StopStatusRenderTimer()
-        QORSTimer && QORSTimer()
+        typeof StopStatusRenderTimer === 'function' && StopStatusRenderTimer()
+        typeof QORSTimer === 'function' && QORSTimer()
+        StopStatusRenderTimer = null
+        QORSTimer = null
     }
 
     //暂停开始刷新
@@ -3654,7 +3795,10 @@ function main_func() {
                         console.error('Update admin password failed:', update_res ? update_res.message : 'No response');
                     }
                     KANO_PASSWORD = newPassword.trim()
-                    localStorage.setItem('kano_sms_pwd', newPassword.trim())
+                    if (!authStore.writeActive(newPassword.trim(), KANO_TOKEN || '')) {
+                        console.error('Persist updated device password failed')
+                    }
+                    authStore.updateRememberedPassword(newPassword.trim())
                     closeModal('#changePassModal')
                 } else {
                     throw t('toast_change_failed')
@@ -3717,7 +3861,10 @@ function main_func() {
                     const new_token = SHA256(newToken.trim()).toLowerCase()
                     KANO_TOKEN = new_token
                     common_headers.authorization = KANO_TOKEN
-                    localStorage.setItem('kano_sms_token', new_token)
+                    if (!authStore.writeActive(KANO_PASSWORD, new_token)) {
+                        console.error('Persist updated login token failed')
+                    }
+                    authStore.updateRememberedToken(newToken.trim())
                     form.reset()
                     const md = createModal({
                         name: "kano_token_confirm",
@@ -7925,21 +8072,32 @@ echo ${flag ? '1' : '0'} > /sys/devices/system/cpu/cpu3/online
         md.id && showModal(md.id)
     }
 
-    //免密码登录
+    // Fill the device's built-in factory admin password. This is not a login
+    // switch: when the tool token layer is active it only advances to that field;
+    // when the token layer is disabled the filled form is submitted immediately.
     const noPassLogin = () => {
-        const method = "0"
-        const password = "Wa@9w+YWRtaW4="
-
-        //下面不用改
+        if (loginInFlight) return
         const loginMethodEl = document.querySelector("#login_method")
-        const label = document.querySelector("#token_div_label2")
-        const tokenEl = document.querySelector("#PWD_BLK")
         const pwdEl = document.querySelector("#PWDINPUT")
-        loginMethodEl.value = method
-        pwdEl.value = password
-        label.style.display = "none"
-        tokenEl.style.display = "none"
-        createToast(t('toast_no_pass_login_fill_success'), 'green')
+        if (!loginMethodEl || !pwdEl) return
+        loginMode = 'factory'
+        loginMethodEl.value = "0"
+        pwdEl.value = DEFAULT_FACTORY_ADMIN_PASSWORD
+        syncLoginFieldVisibility()
+        if (isNeedToken) {
+            createToast(t('toast_no_pass_login_fill_success'), 'green')
+            const tokenInput = document.querySelector('#TOKEN')
+            tokenInput && tokenInput.focus()
+            return
+        }
+        loginMethod = authStore.setLoginMethod('0')
+        const rememberInput = document.querySelector('#loginRememberMe')
+        void performLogin({
+            password: pwdEl.value,
+            rawToken: '',
+            remember: !!(rememberInput && rememberInput.checked),
+            source: 'manual'
+        })
     }
 
     //切换密码显示

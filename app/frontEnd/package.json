@@ -5,7 +5,8 @@
   "scripts": {
     "build": "node build.js",
     "dev": "node dev-server.js",
-    "debug":"node build.js --debug"
+    "debug":"node build.js --debug",
+    "test": "node --test test/*.test.js"
   },
   "keywords": [],
   "author": "",

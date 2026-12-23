@@ -880,3 +880,29 @@
 .ua-toggle-copy strong { display: block; margin-top: 3px; font-family: var(--rounded); font-size: 26px; line-height: 30px; font-weight: 700; letter-spacing: -.02em; color: var(--secondary); }
 .ua-toggle-copy strong.is-on { color: var(--green); }
 .ua-toggle-btn { flex: 0 0 auto; width: auto; min-width: 132px; height: 46px; margin-top: 0; padding: 0 22px; }
+
+/* ---- Danger pages (reboot / shutdown) ---- */
+.ua-danger-card { border-color: transparent; }
+.ua-danger-card .ua-toggle-copy { display: flex; flex-direction: column; gap: 6px; }
+.ua-danger-body { margin: 0; font-size: 14px; line-height: 1.5; color: var(--text); font-weight: 450; max-width: 52ch; }
+.ua-danger-hint { font-size: 12px; line-height: 16px; color: var(--tertiary); font-weight: 500; }
+.ua-danger-btn { background: var(--red) !important; box-shadow: 0 6px 18px rgba(255, 69, 58, .28) !important; }
+.ua-danger-btn:active { transform: scale(.97); }
+.tone-red { color: #FF3B30; background: rgba(255, 59, 48, 0.12); }
+.tone-bg-red { background: var(--red); box-shadow: 0 6px 16px rgba(255, 69, 58, .22); }
+:host([data-theme="dark"]) .tone-red { color: #FF453A; background: rgba(255, 69, 58, 0.18); }
+
+/* ---- Confirmation sheet ---- */
+.ua-confirm-sheet { padding-bottom: 22px; }
+.ua-confirm-sheet .ua-confirm-head h2 { font-size: 20px; line-height: 25px; }
+.ua-confirm-body { margin-top: 6px !important; font-size: 13.5px !important; line-height: 19px !important; color: var(--secondary) !important; max-width: 46ch; }
+.ua-confirm-actions { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; padding-top: 18px; }
+.ua-confirm-actions .ua-primary, .ua-confirm-actions .ua-secondary { margin-top: 0; height: 48px; border-radius: 14px; font-size: 15.5px; }
+.ua-confirm-actions .ua-primary:disabled { opacity: .6; }
+.ua-confirm-red { background: var(--red) !important; box-shadow: 0 6px 18px rgba(255, 69, 58, .26) !important; }
+.ua-confirm-orange { background: var(--orange) !important; box-shadow: 0 6px 18px rgba(255, 149, 0, .26) !important; }
+@media (min-width: 800px) {
+  .ua-overlay .ua-confirm-sheet { left: 50%; right: auto; bottom: auto; top: 50%; transform: translate(-50%, -50%); width: min(440px, calc(100vw - 48px)); max-height: none; border-radius: 24px; padding: 22px 22px 20px; box-shadow: 0 30px 80px rgba(0,0,0,.32); }
+  .ua-overlay .ua-confirm-sheet .grabber { display: none; }
+  .ua-confirm-actions .ua-primary, .ua-confirm-actions .ua-secondary { height: 44px; }
+}

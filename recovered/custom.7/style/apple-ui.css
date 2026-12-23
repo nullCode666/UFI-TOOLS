@@ -951,3 +951,9 @@
   .d-nav-item, .d-quick-item, .quick-item, .tab, .switch, .ua-row, .ua-crumb, .ua-primary, .ua-secondary, .glass-pill, .d-proxy-btn, .text-action, .auth-inline, .ua-toggle-btn, .sheet, .ua-overlay .scrim { transition: none !important; }
   .switch::after { transition: none !important; }
 }
+
+/* ---- Page-level tool row (e.g. store → installed plugins) ---- */
+.ua-page-tools { display: flex; flex-wrap: wrap; gap: 8px; margin: 0 0 14px; }
+.ua-page-tool { width: auto !important; height: 36px !important; margin: 0 !important; padding: 0 14px 0 10px !important; border-radius: 10px !important; font-size: 13.5px !important; gap: 4px !important; }
+.ua-page-tool .icon { width: 14px; height: 14px; transform: rotate(180deg); opacity: .7; }
+.ua-desktop-content .ua-page-tools { margin-top: -2px; }

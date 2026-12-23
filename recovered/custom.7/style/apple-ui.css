@@ -929,3 +929,14 @@
 .ua-row-switch .switch { margin-left: auto; }
 .ua-row-switch:active { background: transparent; }
 .ua-list .ua-row + .ua-row-switch::before, .ua-list .ua-row-switch + .ua-row::before, .ua-list .ua-row-switch + .ua-row-switch::before { content: ""; position: absolute; left: 59px; right: 0; top: 0; height: 1px; background: var(--separator); }
+
+/* ---- Breadcrumb on second-level pages ---- */
+.ua-crumbs { display: flex; align-items: center; gap: 2px; margin: 0 0 6px; font-size: 12.5px; line-height: 16px; font-weight: 600; letter-spacing: -.005em; }
+.ua-crumb { -webkit-appearance: none; appearance: none; margin: 0; padding: 2px 4px 2px 0; border: 0; background: transparent; color: var(--accent, var(--blue)); font: inherit; cursor: pointer; border-radius: 6px; transition: opacity .15s ease; }
+.ua-crumb:hover { opacity: .72; }
+.ua-crumb:active { opacity: .5; }
+.ua-crumb:focus-visible { outline: none; box-shadow: 0 0 0 3px rgba(10, 132, 255, .3); }
+.ua-crumb-sep { display: inline-flex; align-items: center; color: var(--tertiary); }
+.ua-crumb-sep .icon { width: 11px; height: 11px; stroke-width: 2.4; }
+.d-head .ua-crumbs { margin-top: -2px; }
+.ua-page-header .ua-crumbs { margin-top: 2px; }

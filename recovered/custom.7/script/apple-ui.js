@@ -1174,14 +1174,22 @@
   const legacyToastHost = document.getElementById('toastContainer')
   if (legacyToastHost) {
     const promote = () => {
-      legacyToastHost.querySelectorAll(':scope > :not(.toastkano)').forEach(node => {
-        if (node.id === 'ufiAppleApp') return
+      // createFixedToast() nodes carry an id (persistent notices); transient toasts do not.
+      legacyToastHost.querySelectorAll(':scope > [id]').forEach(node => {
         document.body.appendChild(node)
         node.classList.add('ua-fixed-toast')
         node.querySelectorAll('button').forEach(b => { b.classList.add('ua-fixed-toast-btn'); b.removeAttribute('style') })
         const t = node.querySelector('.title'); if (t) { t.removeAttribute('style'); t.classList.add('ua-fixed-toast-title') }
         const inner = node.querySelector(':scope > div'); if (inner) inner.removeAttribute('style')
         node.style.cssText = ''
+        // a persistent notice needs a way out that is not "change password" or "snooze"
+        if (!node.querySelector('.ua-fixed-toast-close')) {
+          const x = document.createElement('button')
+          x.type = 'button'; x.className = 'ua-fixed-toast-close'; x.setAttribute('aria-label', lang === 'zh' ? '关闭提示' : 'Dismiss')
+          x.innerHTML = ico('x')
+          x.addEventListener('click', () => node.remove())
+          node.appendChild(x)
+        }
       })
     }
     promote()

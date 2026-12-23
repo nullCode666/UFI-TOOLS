@@ -585,3 +585,11 @@ html[data-ufi-ui="apple"] .ua-fixed-toast-btn + .ua-fixed-toast-btn { background
 html[data-ufi-ui="apple"]:not([data-ufi-theme="dark"]) .ua-fixed-toast-btn { background: rgba(0,122,255,.12) !important; color: #007AFF !important; }
 html[data-ufi-ui="apple"]:not([data-ufi-theme="dark"]) .ua-fixed-toast-btn + .ua-fixed-toast-btn { background: rgba(118,118,128,.12) !important; color: #1C1C1E !important; }
 @media (max-width: 799px) { html[data-ufi-ui="apple"] .ua-fixed-toast { left: 12px !important; right: 12px !important; top: 10px !important; max-width: none !important; } }
+html[data-ufi-ui="apple"] .ua-fixed-toast .ua-fixed-toast-close {
+  position: absolute; top: 10px; right: 10px; width: 28px; height: 28px; padding: 0; margin: 0; border: 0; border-radius: 50%;
+  display: inline-flex; align-items: center; justify-content: center; background: rgba(118,118,128,.14) !important; color: inherit !important; cursor: pointer; opacity: .7;
+}
+html[data-ufi-ui="apple"] .ua-fixed-toast .ua-fixed-toast-close:hover { opacity: 1; }
+html[data-ufi-ui="apple"] .ua-fixed-toast .ua-fixed-toast-close svg { width: 13px; height: 13px; fill: none; stroke: currentColor; stroke-width: 2.4; stroke-linecap: round; }
+html[data-ufi-ui="apple"] .ua-fixed-toast { padding-right: 40px !important; }
+@media (max-width: 799px) { html[data-ufi-ui="apple"] .ua-fixed-toast { top: 76px !important; } }

@@ -284,7 +284,7 @@
           </div>
         </section>
       </div>
-      <footer class="d-footnote"><span><i></i>${S.liveSync} · ${S.brand} 4.1.6-custom.7</span><span data-bind="footerModel">${S.brand}</span></footer>
+      <footer class="d-footnote"><span><i></i>${S.liveSync} · ${S.brand} 4.1.6-custom.8</span><span data-bind="footerModel">${S.brand}</span></footer>
     </main>`
 
   shadow.innerHTML = `<link rel="stylesheet" href="/style/apple-ui.css">${ICONS}<div class="ua-mobile">${homeTemplate}</div><div class="ua-desktop">${desktopTemplate}</div>`
@@ -416,7 +416,7 @@
     const model = d.nickname || d.model || 'UFI'
     setText('model', String(model))
     document.querySelectorAll('.a-login-device-name').forEach(el => { el.textContent = String(model) })
-    setText('footerModel', `${model} · ${d.cr_version || '4.1.6-custom.7'}`)
+    setText('footerModel', `${model} · ${d.cr_version || '4.1.6-custom.8'}`)
     const clients = n(d.wifi_access_sta_num)
     setText('clientsText', clients === null ? S.sampleNote : (lang === 'zh' ? `随身 Wi‑Fi · ${clients} 台设备在线` : `Portable Wi-Fi · ${clients} client${clients === 1 ? '' : 's'} online`))
     setText('desktopSubtitle', lang === 'zh' ? '实时掌握网络与设备状态' : 'Live network and device status')
@@ -790,7 +790,7 @@
           <div class="ua-section-label">${S.appearance}</div><div class="ua-list">
           <div class="ua-row" style="cursor:default">${`<span class="ua-row-icon tone-blue">${ico(getThemePref() === 'dark' ? 'moon' : 'sun')}</span>`}<span class="ua-row-copy"><strong>${S.theme}</strong><small>${S.themeDesc}</small></span></div>
           <div class="ua-theme-options"><button class="ua-theme-option" type="button" data-theme-choice="auto">${S.themeAuto}</button><button class="ua-theme-option" type="button" data-theme-choice="light">${S.themeLight}</button><button class="ua-theme-option" type="button" data-theme-choice="dark">${S.themeDark}</button></div>
-          </div><p class="ua-note">${S.brand} 4.1.6-custom.7 · Apple-style UI</p>`
+          </div><p class="ua-note">${S.brand} 4.1.6-custom.8 · Apple-style UI</p>`
       })
       applyTheme()
       return
@@ -1023,11 +1023,11 @@
     const back = route === 'proxy' ? `<button class="ua-back" type="button" data-action="back" aria-label="${S.back}">${ico('chevron')}</button>` : ''
     const legacyBack = LEGACY_PAGES[route] ? `<button class="ua-back" type="button" data-action="back" aria-label="${S.back}">${ico('chevron')}</button>` : ''
     const b = back || legacyBack
-    return `<div class="ua-route-scroll"><header class="ua-page-header${b ? ' has-back' : ''}">${b}<div><span class="brand-kicker">${S.brand}</span><h1 tabindex="-1">${esc(meta.title)}</h1><p>${esc(meta.subtitle)}</p></div></header><div class="ua-route-content">${meta.content}</div><p class="ua-note">${S.brand} 4.1.6-custom.7</p></div>`
+    return `<div class="ua-route-scroll"><header class="ua-page-header${b ? ' has-back' : ''}">${b}<div><span class="brand-kicker">${S.brand}</span><h1 tabindex="-1">${esc(meta.title)}</h1><p>${esc(meta.subtitle)}</p></div></header><div class="ua-route-content">${meta.content}</div><p class="ua-note">${S.brand} 4.1.6-custom.8</p></div>`
   }
   function desktopPageShell(meta, route) {
     const action = route === 'proxy' ? '' : `<button class="d-proxy-btn" type="button" data-route="proxy">${ico('globe')}<span>${S.proxy}</span></button>`
-    return `<header class="d-head"><div><h1 tabindex="-1">${esc(meta.title)}</h1><p>${S.brand} · ${esc(meta.subtitle)}</p></div><div class="d-actions"><span class="d-sync"><i></i>${S.onlineNow}</span>${action}</div></header><div class="ua-route-content ua-desktop-content ${meta.desktopClass}">${meta.content}</div><footer class="d-footnote"><span><i></i>${S.liveSync} · ${S.brand} 4.1.6-custom.7</span><span data-bind="footerModel">${S.brand}</span></footer>`
+    return `<header class="d-head"><div><h1 tabindex="-1">${esc(meta.title)}</h1><p>${S.brand} · ${esc(meta.subtitle)}</p></div><div class="d-actions"><span class="d-sync"><i></i>${S.onlineNow}</span>${action}</div></header><div class="ua-route-content ua-desktop-content ${meta.desktopClass}">${meta.content}</div><footer class="d-footnote"><span><i></i>${S.liveSync} · ${S.brand} 4.1.6-custom.8</span><span data-bind="footerModel">${S.brand}</span></footer>`
   }
 
   function renderRoute(route = parseRoute(), options = {}) {

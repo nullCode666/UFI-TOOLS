@@ -169,7 +169,7 @@
         <header class="home-header">
           <div>
             <span class="brand-kicker">${S.brand}</span>
-            <div class="title-row"><h1 data-bind="model">UFI</h1><span class="live-pill"><i></i>${S.online}</span><button type="button" class="auth-inline" id="aAuthStatus" data-state="guest">${S.accountGuest}</button></div>
+            <div class="title-row"><h1 data-bind="model">UFI</h1><span class="live-pill"><i></i>${S.online}</span><span class="auth-hit"><button type="button" class="auth-inline" id="aAuthStatus" data-state="guest">${S.accountGuest}</button></span></div>
             <p class="home-subtitle" data-bind="clientsText">${S.sampleNote}</p>
           </div>
           <button class="glass-pill" type="button" data-action="proxy">${ico('globe')}<span>${S.proxy}</span></button>
@@ -680,6 +680,7 @@
   }
 
   function closeSheets() {
+    portal.querySelectorAll('.ua-overlay').forEach(o => o.dispatchEvent(new Event('ua-close')))
     portal.replaceChildren()
   }
   function overlayShell({ title, subtitle, glyph, tone = 'blue', content }) {
@@ -1004,7 +1005,7 @@
       })
     })
   }
-  function flipSwitch(key) {
+  function flipSwitch(key, invoker) {
     const page = LEGACY_PAGES[key]; if (!page || !page.toggle) return
     if (!requireLogin()) return
     const btn = old(page.btn); if (!btn) return
@@ -1013,12 +1014,13 @@
       title: page.title(), glyph: page.icon, tone: on ? 'orange' : 'blue',
       message: (on ? S.toggleConfirmOff : S.toggleConfirmOn).replace('{t}', page.title()),
       confirmLabel: on ? S.toggleOff : S.toggleOn,
+      returnFocusTo: invoker && invoker.classList.contains('switch') ? invoker : (invoker && invoker.querySelector('.switch')) || invoker,
       onConfirm: () => { btn.click(); setTimeout(() => { syncSwitches(); updateData() }, 1500) }
     })
   }
 
   // Confirmation sheet for anything that changes device state.
-  function confirmSheet({ title, message, confirmLabel, tone = 'blue', glyph = 'info', onConfirm }) {
+  function confirmSheet({ title, message, confirmLabel, tone = 'blue', glyph = 'info', onConfirm, returnFocusTo }) {
     portal.replaceChildren()
     const overlay = document.createElement('div')
     overlay.className = 'ua-overlay'
@@ -1043,6 +1045,24 @@
       Promise.resolve(onConfirm && onConfirm()).catch(() => {}).finally(() => closeSheets())
     })
     portal.appendChild(overlay)
+    // focus management: move focus in, keep Tab inside, restore on close
+    const previouslyFocused = returnFocusTo || document.activeElement
+    const focusables = () => Array.from(overlay.querySelectorAll('button, [href], input, select, textarea, [tabindex]:not([tabindex="-1"])')).filter(el => !el.disabled && el.offsetParent !== null)
+    const first = overlay.querySelector('[data-ua-close]') || focusables()[0]
+    setTimeout(() => { first && first.focus() }, 30)
+    const onKey = event => {
+      if (event.key !== 'Tab') return
+      const list = focusables(); if (!list.length) return
+      const current = list.indexOf(document.activeElement)
+      if (event.shiftKey && (current <= 0)) { event.preventDefault(); list[list.length - 1].focus() }
+      else if (!event.shiftKey && (current === -1 || current === list.length - 1)) { event.preventDefault(); list[0].focus() }
+    }
+    overlay.addEventListener('keydown', onKey)
+    const restoreFocus = () => {
+      overlay.removeEventListener('keydown', onKey)
+      if (previouslyFocused && typeof previouslyFocused.focus === 'function' && previouslyFocused.isConnected) previouslyFocused.focus()
+    }
+    overlay.addEventListener('ua-close', restoreFocus, { once: true })
     return overlay
   }
 
@@ -1147,6 +1167,25 @@
       if (el && el.style.display !== 'none' && el.style.opacity !== '0') { adoptLegacyNode(page, el); clearInterval(timer) }
       else if (++tries > 50 || pendingLegacy !== page) { clearInterval(timer); if (pendingLegacy === page) pendingLegacy = null }
     }, 80)
+  }
+  // Legacy `createFixedToast` drops persistent notices into the centred
+  // #toastContainer, where they cover the page title and sit first in Tab order.
+  // Re-parent them to <body> as a top-right card.
+  const legacyToastHost = document.getElementById('toastContainer')
+  if (legacyToastHost) {
+    const promote = () => {
+      legacyToastHost.querySelectorAll(':scope > :not(.toastkano)').forEach(node => {
+        if (node.id === 'ufiAppleApp') return
+        document.body.appendChild(node)
+        node.classList.add('ua-fixed-toast')
+        node.querySelectorAll('button').forEach(b => { b.classList.add('ua-fixed-toast-btn'); b.removeAttribute('style') })
+        const t = node.querySelector('.title'); if (t) { t.removeAttribute('style'); t.classList.add('ua-fixed-toast-title') }
+        const inner = node.querySelector(':scope > div'); if (inner) inner.removeAttribute('style')
+        node.style.cssText = ''
+      })
+    }
+    promote()
+    new MutationObserver(promote).observe(legacyToastHost, { childList: true })
   }
   window.showModal = function (sel, ...rest) {
     const r = nativeShowModal.call(this, sel, ...rest)
@@ -1274,6 +1313,7 @@
         title: page.title(), glyph: page.icon, tone: on ? 'orange' : 'blue',
         message: (on ? S.toggleConfirmOff : S.toggleConfirmOn).replace('{t}', page.title()),
         confirmLabel: on ? S.toggleOff : S.toggleOn,
+        returnFocusTo: element,
         onConfirm: () => { btn.click(); setTimeout(() => updateToggleState(page), 1500) }
       })
       return
@@ -1323,7 +1363,7 @@
       return
     }
     const switchEl = event.target.closest('[data-switch]')
-    if (switchEl) { event.preventDefault(); flipSwitch(switchEl.dataset.switch); return }
+    if (switchEl) { event.preventDefault(); flipSwitch(switchEl.dataset.switch, switchEl); return }
     const routeEl = event.target.closest('[data-route]')
     if (routeEl) { event.preventDefault(); navigate(routeEl.dataset.route); return }
     const actionEl = event.target.closest('[data-action]')

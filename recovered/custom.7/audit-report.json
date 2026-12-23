@@ -1,0 +1,158 @@
+[
+  {
+    "cat": "setup",
+    "name": "login",
+    "ok": true,
+    "note": "online"
+  },
+  {
+    "cat": "keyboard",
+    "name": "Tab reaches interactive elements",
+    "ok": true,
+    "note": "BUTTON#close_weak_token_toast_btn → BUTTON#close_3_days_weak_token_toast_btn → BUTTON[route=overview] → BUTTON[route=flow] → BUTTON[route=proxy] → BUTTON[route=device] → BUTTON[route=store] → BUTTON[route=sms] → BUTTON[route=clients] → BUTTON[route=at] → BUTTON[route=tasks] → BUTTON[route=settings] → BUTTON[action=proxy] → BUTTON[action=settings]"
+  },
+  {
+    "cat": "keyboard",
+    "name": "every focused element shows a focus ring",
+    "ok": true,
+    "note": "all visible"
+  },
+  {
+    "cat": "keyboard",
+    "name": "Tab does not leak into hidden legacy DOM",
+    "ok": true,
+    "note": "clean"
+  },
+  {
+    "cat": "keyboard",
+    "name": "Enter on sidebar item navigates",
+    "ok": true,
+    "note": "#/flow"
+  },
+  {
+    "cat": "keyboard",
+    "name": "Esc closes the confirmation sheet",
+    "ok": true,
+    "note": ""
+  },
+  {
+    "cat": "keyboard",
+    "name": "Tab stays inside the open sheet",
+    "ok": true,
+    "note": "true,true,true,true,true,true"
+  },
+  {
+    "cat": "keyboard",
+    "name": "focus moves into the sheet on open",
+    "ok": true,
+    "note": "first focus: BUTTON"
+  },
+  {
+    "cat": "pointer",
+    "name": "interactive elements use pointer cursor",
+    "ok": true,
+    "note": "6 selectors"
+  },
+  {
+    "cat": "pointer",
+    "name": "switch rows themselves are not clickable (only the switch)",
+    "ok": true,
+    "note": ""
+  },
+  {
+    "cat": "touch",
+    "name": "mobile primary targets ≥ 44pt effective hit height",
+    "ok": true,
+    "note": "tab/quick/glass/auth ok"
+  },
+  {
+    "cat": "touch",
+    "name": "mobile list rows ≥ 44pt",
+    "ok": true,
+    "note": "all rows ok"
+  },
+  {
+    "cat": "touch",
+    "name": "mobile switch hit area",
+    "ok": true,
+    "note": "51x31"
+  },
+  {
+    "cat": "scroll",
+    "name": "every route scrolls to its bottom when content overflows",
+    "ok": true,
+    "note": "29 routes"
+  },
+  {
+    "cat": "scroll",
+    "name": "sidebar brand stays pinned while content scrolls",
+    "ok": true,
+    "note": "brand top=28"
+  },
+  {
+    "cat": "state",
+    "name": "confirm fires the action exactly once and disables itself",
+    "ok": true,
+    "note": "{\"legacyClicks\":1,\"disabledImmediately\":true,\"labelDuring\":\"关闭\"}"
+  },
+  {
+    "cat": "keyboard",
+    "name": "focus returns to the invoking switch after the sheet closes",
+    "ok": true,
+    "note": "focus=smb"
+  },
+  {
+    "cat": "state",
+    "name": "switch state readable before interaction",
+    "ok": true,
+    "note": ""
+  },
+  {
+    "cat": "motion",
+    "name": "reduce-motion shortens transitions",
+    "ok": true,
+    "note": "0s"
+  },
+  {
+    "cat": "theme",
+    "name": "dark theme applies on request",
+    "ok": true,
+    "note": "rgb(0, 0, 0)"
+  },
+  {
+    "cat": "a11y",
+    "name": "icon+text nav buttons have accessible names",
+    "ok": true,
+    "note": ""
+  },
+  {
+    "cat": "a11y",
+    "name": "switch exposes role=switch + aria-checked",
+    "ok": true,
+    "note": "switch/true"
+  },
+  {
+    "cat": "responsive",
+    "name": "800px breakpoint + legacy mount visible at 6 widths",
+    "ok": true,
+    "note": "1280/1024/820/800 desktop · 799/430 mobile"
+  },
+  {
+    "cat": "visual",
+    "name": "weak-password notice sits top-right and does not cover the title",
+    "ok": true,
+    "note": "{\"present\":false}"
+  },
+  {
+    "cat": "visual",
+    "name": "footer version matches build",
+    "ok": true,
+    "note": "状态实时同步 · UFI-TOOLS 4.1.6-custom.13F50 · MU300_ZYV1.0.0B13"
+  },
+  {
+    "cat": "errors",
+    "name": "no uncaught exceptions during audit",
+    "ok": true,
+    "note": ""
+  }
+]

@@ -940,3 +940,14 @@
 .ua-crumb-sep .icon { width: 11px; height: 11px; stroke-width: 2.4; }
 .d-head .ua-crumbs { margin-top: -2px; }
 .ua-page-header .ua-crumbs { margin-top: 2px; }
+
+/* ---- Hit area: small inline controls sit in a real 44pt box (negative margin keeps the visual line) ---- */
+.auth-hit { display: inline-flex; align-items: center; justify-content: center; min-height: 44px; min-width: 44px; margin: -10px 0; }
+.text-action { height: 44px; margin: -11px -8px; padding: 0 10px; display: inline-flex; align-items: center; }
+.ua-crumb { min-height: 32px; display: inline-flex; align-items: center; }
+
+/* ---- Reduce motion: no transitions on interactive chrome either ---- */
+@media (prefers-reduced-motion: reduce) {
+  .d-nav-item, .d-quick-item, .quick-item, .tab, .switch, .ua-row, .ua-crumb, .ua-primary, .ua-secondary, .glass-pill, .d-proxy-btn, .text-action, .auth-inline, .ua-toggle-btn, .sheet, .ua-overlay .scrim { transition: none !important; }
+  .switch::after { transition: none !important; }
+}

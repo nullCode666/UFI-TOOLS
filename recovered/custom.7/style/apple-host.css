@@ -565,3 +565,23 @@ html[data-ufi-ui="apple"]:not([data-ufi-theme="dark"]) #ufiLegacyMount [style*="
   html[data-ufi-ui="apple"] #ufiLegacyMount button { transition: none !important; }
   html[data-ufi-ui="apple"] #ufiLegacyMount button:active { transform: none !important; }
 }
+
+/* ---- Persistent legacy notices (weak password) as a top-right card ---- */
+html[data-ufi-ui="apple"] .ua-fixed-toast {
+  position: fixed !important; top: 16px !important; right: 16px !important; left: auto !important; width: auto !important; max-width: 340px !important;
+  padding: 16px 18px !important; margin: 0 !important; border-radius: 18px !important; background: rgba(28, 28, 30, .92) !important; color: #F5F5F7 !important;
+  font-family: -apple-system, BlinkMacSystemFont, "SF Pro Text", "PingFang SC", "Segoe UI", "Microsoft YaHei UI", sans-serif !important; font-size: 13.5px !important; font-weight: 500 !important;
+  box-shadow: 0 12px 32px rgba(0,0,0,.28) !important; -webkit-backdrop-filter: blur(22px) saturate(160%) !important; backdrop-filter: blur(22px) saturate(160%) !important;
+  border: 1px solid rgba(255,255,255,.08) !important; z-index: 2147483000 !important; opacity: 1 !important; transform: none !important;
+}
+html[data-ufi-ui="apple"]:not([data-ufi-theme="dark"]) .ua-fixed-toast { background: rgba(255,255,255,.94) !important; color: #1C1C1E !important; border-color: rgba(0,0,0,.06) !important; box-shadow: 0 12px 32px rgba(0,0,0,.14) !important; }
+html[data-ufi-ui="apple"] .ua-fixed-toast .ua-fixed-toast-title { display: block; margin: 0 0 6px !important; padding: 0 !important; border: 0 !important; font-size: 15px !important; font-weight: 650 !important; color: var(--blue, #007AFF) !important; }
+html[data-ufi-ui="apple"] .ua-fixed-toast p { margin: 0 0 12px !important; font-size: 13px !important; line-height: 1.45 !important; font-weight: 450 !important; opacity: .9; }
+html[data-ufi-ui="apple"] .ua-fixed-toast-btn {
+  width: auto !important; flex: 1 1 0; height: 34px !important; margin: 0 !important; padding: 0 14px !important; border: 0 !important; border-radius: 10px !important;
+  background: rgba(10,132,255,.16) !important; color: #0A84FF !important; font-size: 13px !important; font-weight: 600 !important; line-height: 34px !important; cursor: pointer;
+}
+html[data-ufi-ui="apple"] .ua-fixed-toast-btn + .ua-fixed-toast-btn { background: rgba(118,118,128,.14) !important; color: inherit !important; }
+html[data-ufi-ui="apple"]:not([data-ufi-theme="dark"]) .ua-fixed-toast-btn { background: rgba(0,122,255,.12) !important; color: #007AFF !important; }
+html[data-ufi-ui="apple"]:not([data-ufi-theme="dark"]) .ua-fixed-toast-btn + .ua-fixed-toast-btn { background: rgba(118,118,128,.12) !important; color: #1C1C1E !important; }
+@media (max-width: 799px) { html[data-ufi-ui="apple"] .ua-fixed-toast { left: 12px !important; right: 12px !important; top: 10px !important; max-width: none !important; } }

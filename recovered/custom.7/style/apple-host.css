@@ -486,6 +486,14 @@ html[data-ufi-ui="apple"] #ufiLegacyMount [style*="color:yellow"], html[data-ufi
 html[data-ufi-ui="apple"] #ufiLegacyMount [style*="color:red"], html[data-ufi-ui="apple"] #ufiLegacyMount [style*="color: red"], html[data-ufi-ui="apple"] #ufiLegacyMount [style*="color:#f00"], html[data-ufi-ui="apple"] #ufiLegacyMount [style*="color:#ff0000"] { color: var(--ua-danger) !important; }
 html[data-ufi-ui="apple"] #ufiLegacyMount [style*="color:green"], html[data-ufi-ui="apple"] #ufiLegacyMount [style*="color: green"], html[data-ufi-ui="apple"] #ufiLegacyMount [style*="color:#0f0"], html[data-ufi-ui="apple"] #ufiLegacyMount [style*="color:#00ff00"] { color: var(--ua-success) !important; }
 html[data-ufi-ui="apple"] #ufiLegacyMount .title { word-break: break-word !important; white-space: normal !important; }
+/* title bars that carry actions: demote to a right-aligned toolbar, hide only the heading text */
+html[data-ufi-ui="apple"] #ufiLegacyMount .title[data-ua-titlebar] {
+  display: flex !important; flex-wrap: wrap !important; align-items: center !important; justify-content: flex-end !important; gap: 8px !important;
+  margin: -2px 0 14px !important; padding: 0 !important; font-size: 0 !important; line-height: 0 !important; border: 0 !important;
+}
+/* the page header already names the page; keep only the actions */
+html[data-ufi-ui="apple"] #ufiLegacyMount .title[data-ua-titlebar] > :not(button):not(.btn) { display: none !important; }
+html[data-ufi-ui="apple"] #ufiLegacyMount .title[data-ua-titlebar] > button, html[data-ufi-ui="apple"] #ufiLegacyMount .title[data-ua-titlebar] > .btn { font-size: 13.5px !important; line-height: 32px !important; }
 /* full-viewport placeholders inside legacy dialogs (SMS list loading state) */
 html[data-ufi-ui="apple"] #ufiLegacyMount [style*="height:100vh"], html[data-ufi-ui="apple"] #ufiLegacyMount [style*="height: 100vh"] {
   height: auto !important; min-height: 0 !important; padding: 28px 0 !important; margin: 0 !important; font-size: 14px !important; font-weight: 500 !important; color: var(--ua-tertiary) !important; line-height: 1.4 !important; text-align: center !important;

@@ -232,7 +232,7 @@
         <button class="d-nav-item" type="button" data-route="flow" title="${S.flowAnalysis}" aria-label="${S.flowAnalysis}">${ico('chart')}<span>${S.flowAnalysis}</span></button>
         <button class="d-nav-item" type="button" data-route="proxy" title="${S.proxyControl}" aria-label="${S.proxyControl}">${ico('globe')}<span>${S.proxyControl}</span></button>
         <button class="d-nav-item" type="button" data-route="device" title="${S.deviceTitle}" aria-label="${S.deviceTitle}">${ico('device')}<span>${S.deviceTitle}</span></button>
-        <button class="d-nav-item" type="button" data-action="plugins-store" title="${S.pluginStore}" aria-label="${S.pluginStore}">${ico('grid')}<span>${S.pluginStore}</span></button>
+        <button class="d-nav-item" type="button" data-route="store" title="${S.pluginStore}" aria-label="${S.pluginStore}">${ico('grid')}<span>${S.pluginStore}</span></button>
         <button class="d-nav-item" type="button" data-route="sms" title="${S.sms}" aria-label="${S.sms}">${ico('message')}<span>${S.sms}</span></button>
       </nav>
       <div class="d-section-label">${S.deviceControl}</div>
@@ -278,7 +278,7 @@
             <button class="d-quick-item" type="button" data-route="speed"><span class="quick-icon tone-blue">${ico('speed')}</span><span>${S.speed}</span></button>
             <button class="d-quick-item" type="button" data-route="clients"><span class="quick-icon tone-green">${ico('device')}</span><span>${S.clients}</span></button>
             <button class="d-quick-item" type="button" data-route="tasks"><span class="quick-icon tone-orange">${ico('clock')}</span><span>${S.tasks}</span></button>
-            <button class="d-quick-item" type="button" data-action="plugins-store"><span class="quick-icon tone-purple">${ico('grid')}</span><span>${S.pluginStore}</span></button>
+            <button class="d-quick-item" type="button" data-route="store"><span class="quick-icon tone-purple">${ico('grid')}</span><span>${S.pluginStore}</span></button>
           </div>
         </section>
         <section class="d-card d-health">
@@ -292,7 +292,7 @@
           </div>
         </section>
       </div>
-      <footer class="d-footnote"><span><i></i>${S.liveSync} · ${S.brand} 4.1.6-custom.10</span><span data-bind="footerModel">${S.brand}</span></footer>
+      <footer class="d-footnote"><span><i></i>${S.liveSync} · ${S.brand} 4.1.6-custom.11</span><span data-bind="footerModel">${S.brand}</span></footer>
     </main>`
 
   shadow.innerHTML = `<link rel="stylesheet" href="/style/apple-ui.css">${ICONS}<div class="ua-mobile">${homeTemplate}</div><div class="ua-desktop">${desktopTemplate}</div>`
@@ -424,7 +424,7 @@
     const model = d.nickname || d.model || 'UFI'
     setText('model', String(model))
     document.querySelectorAll('.a-login-device-name').forEach(el => { el.textContent = String(model) })
-    setText('footerModel', `${model} · ${d.cr_version || '4.1.6-custom.10'}`)
+    setText('footerModel', `${model} · ${d.cr_version || '4.1.6-custom.11'}`)
     const clients = n(d.wifi_access_sta_num)
     setText('clientsText', clients === null ? S.sampleNote : (lang === 'zh' ? `随身 Wi‑Fi · ${clients} 台设备在线` : `Portable Wi-Fi · ${clients} client${clients === 1 ? '' : 's'} online`))
     setText('desktopSubtitle', lang === 'zh' ? '实时掌握网络与设备状态' : 'Live network and device status')
@@ -728,6 +728,9 @@
     changeToken:   { btn: 'CHANGETOKEN',      modal: '#changeTokenModal',   icon: 'key',     title: () => S.changeToken,   sub: () => S.changeTokenDesc },
     changePwd:     { btn: 'CHANGEPWD',        modal: '#changePassModal',    icon: 'lock',    title: () => S.changePwd,     sub: () => S.changePwdDesc },
     smsForward:    { btn: 'smsForward',       modal: '#smsForwardModal',    icon: 'message', title: () => S.smsForward,    sub: () => S.smsForwardDesc },
+    // plugin system: two stacked dialogs, now two pages
+    plugins:       { btn: 'PLUGIN_SETTING',   modal: '#PluginModal',        icon: 'data',    title: () => S.manager,        sub: () => S.managerDesc },
+    store:         { btn: 'plugin_store_btn', modal: '#plugin_store',       icon: 'grid',    title: () => S.store,          sub: () => S.storeDesc },
     // destructive: page + confirmation sheet, never fire on click
     reboot:        { btn: 'REBOOT',           modal: null, icon: 'spark',   title: () => S.reboot,   sub: () => S.rebootDesc,   danger: 'reboot' },
     shutdown:      { btn: 'SHUTDOWN',         modal: null, icon: 'bolt',    title: () => S.shutdown, sub: () => S.shutdownDesc, danger: 'shutdown' }
@@ -812,7 +815,7 @@
           <div class="ua-section-label">${S.appearance}</div><div class="ua-list">
           <div class="ua-row" style="cursor:default">${`<span class="ua-row-icon tone-blue">${ico(getThemePref() === 'dark' ? 'moon' : 'sun')}</span>`}<span class="ua-row-copy"><strong>${S.theme}</strong><small>${S.themeDesc}</small></span></div>
           <div class="ua-theme-options"><button class="ua-theme-option" type="button" data-theme-choice="auto">${S.themeAuto}</button><button class="ua-theme-option" type="button" data-theme-choice="light">${S.themeLight}</button><button class="ua-theme-option" type="button" data-theme-choice="dark">${S.themeDark}</button></div>
-          </div><p class="ua-note">${S.brand} 4.1.6-custom.10 · Apple-style UI</p>`
+          </div><p class="ua-note">${S.brand} 4.1.6-custom.11 · Apple-style UI</p>`
       })
       applyTheme()
       return
@@ -858,8 +861,8 @@
     const online = isOnline()
     return `<div class="ua-settings-groups">
       <section class="ua-group"><div class="ua-section-label">${S.pluginsExt}</div><div class="ua-list">
-        ${row('data-action="plugins-store"', 'grid', 'purple', S.pluginStore, S.storeDesc, '<span class="ua-plugin-badge">Store</span>')}
-        ${row('data-action="plugin-manager"', 'data', 'blue', S.installedPlugins, S.managerDesc)}
+        ${row('data-route="store"', 'grid', 'purple', S.pluginStore, S.storeDesc, '<span class="ua-plugin-badge">Store</span>')}
+        ${row('data-route="plugins"', 'data', 'blue', S.installedPlugins, S.managerDesc)}
       </div></section>
       <section class="ua-group"><div class="ua-section-label">${S.networkGroup}</div><div class="ua-list">
         ${row(legacyTarget('CECULLAR'), 'antenna', 'blue', S.signal)}
@@ -1038,14 +1041,18 @@
   // rather than a centered modal: drop the duplicate title and close button,
   // tag group headers, and classify buttons by intent for tone mapping.
   const DANGER_WORDS = ['拉黑', '删除', '移除', '断开', '清空', '重启', '关机', '重置', 'black', 'delete', 'remove', 'disconnect', 'clear', 'reboot', 'shutdown', 'reset']
-  const PRIMARY_WORDS = ['刷新', '连接', '保存', '添加', '发送', '应用', '确定', '执行', '提交', '开启', 'refresh', 'connect', 'save', 'add', 'send', 'apply', 'ok', 'run', 'submit']
+  const PRIMARY_WORDS = ['刷新', '连接', '保存', '添加', '发送', '应用', '确定', '执行', '提交', '开启', '安装', '投稿', '加载', '搜索', '导入', '启用', 'refresh', 'connect', 'save', 'add', 'send', 'apply', 'ok', 'run', 'submit', 'install', 'load', 'search', 'import', 'enable']
   function refineLegacyNode(root) {
     const restore = []
     const hide = el => { if (!el) return; restore.push([el, el.style.cssText]); el.style.setProperty('display', 'none', 'important') }
     // 1. the page shell already shows the dialog's title: hide the dialog's own first .title
     const dialogRoot = root.classList.contains('modal') ? root : root.querySelector(':scope > .modal')
     const firstTitle = dialogRoot && dialogRoot.firstElementChild
-    if (firstTitle && firstTitle.classList.contains('title')) hide(firstTitle)
+    if (firstTitle && firstTitle.classList.contains('title')) {
+      // a title bar that carries actions (count badge, submit button) stays as a toolbar row
+      if (firstTitle.querySelector('button, .btn')) firstTitle.setAttribute('data-ua-titlebar', '')
+      else hide(firstTitle)
+    }
     // 2. close buttons: the page has a back arrow; anything that closes this dialog is redundant
     root.querySelectorAll('button').forEach(btn => {
       const oc = btn.getAttribute('onclick') || ''
@@ -1076,7 +1083,7 @@
       const { el, parent, next } = savedLegacy
       el.classList.remove('ua-embedded')
       if (el.__uaRestore) { el.__uaRestore.forEach(([node, css]) => { node.style.cssText = css }); delete el.__uaRestore }
-      el.querySelectorAll('[data-ua-group],[data-ua-tone]').forEach(n => { n.removeAttribute('data-ua-group'); n.removeAttribute('data-ua-tone') })
+      el.querySelectorAll('[data-ua-group],[data-ua-tone],[data-ua-titlebar]').forEach(n => { n.removeAttribute('data-ua-group'); n.removeAttribute('data-ua-tone'); n.removeAttribute('data-ua-titlebar') })
       if (typeof nativeCloseModal === 'function') nativeCloseModal.call(window, '#' + el.id, 0)
       el.style.opacity = '0'
       el.style.display = 'none'
@@ -1122,11 +1129,11 @@
     const back = route === 'proxy' ? `<button class="ua-back" type="button" data-action="back" aria-label="${S.back}">${ico('chevron')}</button>` : ''
     const legacyBack = LEGACY_PAGES[route] ? `<button class="ua-back" type="button" data-action="back" aria-label="${S.back}">${ico('chevron')}</button>` : ''
     const b = back || legacyBack
-    return `<div class="ua-route-scroll"><header class="ua-page-header${b ? ' has-back' : ''}">${b}<div><span class="brand-kicker">${S.brand}</span><h1 tabindex="-1">${esc(meta.title)}</h1><p>${esc(meta.subtitle)}</p></div></header><div class="ua-route-content">${meta.content}</div><p class="ua-note">${S.brand} 4.1.6-custom.10</p></div>`
+    return `<div class="ua-route-scroll"><header class="ua-page-header${b ? ' has-back' : ''}">${b}<div><span class="brand-kicker">${S.brand}</span><h1 tabindex="-1">${esc(meta.title)}</h1><p>${esc(meta.subtitle)}</p></div></header><div class="ua-route-content">${meta.content}</div><p class="ua-note">${S.brand} 4.1.6-custom.11</p></div>`
   }
   function desktopPageShell(meta, route) {
     const action = route === 'proxy' ? '' : `<button class="d-proxy-btn" type="button" data-route="proxy">${ico('globe')}<span>${S.proxy}</span></button>`
-    return `<header class="d-head"><div><h1 tabindex="-1">${esc(meta.title)}</h1><p>${S.brand} · ${esc(meta.subtitle)}</p></div><div class="d-actions"><span class="d-sync"><i></i>${S.onlineNow}</span>${action}</div></header><div class="ua-route-content ua-desktop-content ${meta.desktopClass}">${meta.content}</div><footer class="d-footnote"><span><i></i>${S.liveSync} · ${S.brand} 4.1.6-custom.10</span><span data-bind="footerModel">${S.brand}</span></footer>`
+    return `<header class="d-head"><div><h1 tabindex="-1">${esc(meta.title)}</h1><p>${S.brand} · ${esc(meta.subtitle)}</p></div><div class="d-actions"><span class="d-sync"><i></i>${S.onlineNow}</span>${action}</div></header><div class="ua-route-content ua-desktop-content ${meta.desktopClass}">${meta.content}</div><footer class="d-footnote"><span><i></i>${S.liveSync} · ${S.brand} 4.1.6-custom.11</span><span data-bind="footerModel">${S.brand}</span></footer>`
   }
 
   function renderRoute(route = parseRoute(), options = {}) {
@@ -1236,8 +1243,8 @@
     if (action === 'data') {
       return navigate('data')
     }
-    if (action === 'plugins-store') return triggerPluginStore(false)
-    if (action === 'plugin-manager') return triggerPluginStore(true)
+    if (action === 'plugins-store') return navigate('store')
+    if (action === 'plugin-manager') return navigate('plugins')
     if (action === 'account') {
       if (!isOnline()) { if (window.showModal) window.showModal('#tokenModal'); return }
       closeSheets()

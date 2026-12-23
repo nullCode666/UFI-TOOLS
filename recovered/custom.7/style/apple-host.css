@@ -492,7 +492,8 @@ html[data-ufi-ui="apple"] #ufiLegacyMount .title[data-ua-titlebar] {
   margin: -2px 0 14px !important; padding: 0 !important; font-size: 0 !important; line-height: 0 !important; border: 0 !important;
 }
 /* the page header already names the page; keep only the actions */
-html[data-ufi-ui="apple"] #ufiLegacyMount .title[data-ua-titlebar] > :not(button):not(.btn) { display: none !important; }
+html[data-ufi-ui="apple"] #ufiLegacyMount .title[data-ua-titlebar] > :not(button):not(.btn):not(:has(button, .btn)) { display: none !important; }
+html[data-ufi-ui="apple"] #ufiLegacyMount .title[data-ua-titlebar] > :has(> button):not(button) { display: flex !important; flex-wrap: wrap; gap: 8px !important; margin: 0 !important; padding: 0 !important; font-size: 0 !important; line-height: 0 !important; }
 html[data-ufi-ui="apple"] #ufiLegacyMount .title[data-ua-titlebar] > button, html[data-ufi-ui="apple"] #ufiLegacyMount .title[data-ua-titlebar] > .btn { font-size: 13.5px !important; line-height: 32px !important; }
 /* full-viewport placeholders inside legacy dialogs (SMS list loading state) */
 html[data-ufi-ui="apple"] #ufiLegacyMount [style*="height:100vh"], html[data-ufi-ui="apple"] #ufiLegacyMount [style*="height: 100vh"] {
@@ -593,3 +594,6 @@ html[data-ufi-ui="apple"] .ua-fixed-toast .ua-fixed-toast-close:hover { opacity:
 html[data-ufi-ui="apple"] .ua-fixed-toast .ua-fixed-toast-close svg { width: 13px; height: 13px; fill: none; stroke: currentColor; stroke-width: 2.4; stroke-linecap: round; }
 html[data-ufi-ui="apple"] .ua-fixed-toast { padding-right: 40px !important; }
 @media (max-width: 799px) { html[data-ufi-ui="apple"] .ua-fixed-toast { top: 76px !important; } }
+
+/* a legacy mask whose dialog was lifted into an Apple sheet must not paint its own fullscreen scrim */
+html[data-ufi-ui="apple"] .mask.ua-sheet-host { display: none !important; }

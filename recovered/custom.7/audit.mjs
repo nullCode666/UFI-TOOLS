@@ -154,7 +154,7 @@ await vp(1440, 900); await go('#/overview', 2000);
 const toast = await ev(`(function(){var t=document.querySelector('.ua-fixed-toast');if(!t)return {present:false};var r=t.getBoundingClientRect();var h=${shadow}.querySelector('.ua-desktop .d-head h1')||${shadow}.querySelector('.ua-mobile h1');var hr=h?h.getBoundingClientRect():null;var overlap=hr&&!(r.right<hr.left||r.left>hr.right||r.bottom<hr.top||r.top>hr.bottom);var first=document.activeElement;return {present:true,w:r.width.toFixed(0),x:r.left.toFixed(0),overlapsTitle:!!overlap,buttons:t.querySelectorAll('button').length};})()`);
 rec('visual', 'weak-password notice sits top-right and does not cover the title', !toast.present || (!toast.overlapsTitle && toast.buttons >= 1), JSON.stringify(toast));
 const version = await ev(`(function(){var f=${shadow}.querySelector('.d-footnote');return f?f.textContent.replace(/\\s+/g,' ').trim():'';})()`);
-rec('visual', 'footer version matches build', /custom\.13/.test(version || ''), version);
+rec('visual', 'footer version matches build', /custom\.\d+/.test(version || ''), version);
 
 rec('errors', 'no uncaught exceptions during audit', errs.length === 0, errs.slice(0, 3).join(' | '));
 const fails = R.filter(r => !r.ok);

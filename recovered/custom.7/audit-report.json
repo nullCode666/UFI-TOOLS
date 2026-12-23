@@ -9,7 +9,7 @@
     "cat": "keyboard",
     "name": "Tab reaches interactive elements",
     "ok": true,
-    "note": "BUTTON#close_weak_token_toast_btn → BUTTON#close_3_days_weak_token_toast_btn → BUTTON[route=overview] → BUTTON[route=flow] → BUTTON[route=proxy] → BUTTON[route=device] → BUTTON[route=store] → BUTTON[route=sms] → BUTTON[route=clients] → BUTTON[route=at] → BUTTON[route=tasks] → BUTTON[route=settings] → BUTTON[action=proxy] → BUTTON[action=settings]"
+    "note": "BUTTON[route=overview] → BUTTON[route=flow] → BUTTON[route=proxy] → BUTTON[route=device] → BUTTON[route=store] → BUTTON[route=sms] → BUTTON[route=clients] → BUTTON[route=at] → BUTTON[route=tasks] → BUTTON[route=settings] → BUTTON[action=proxy] → BUTTON[action=settings] → BUTTON[action=data] → BUTTON[route=cellular]"
   },
   {
     "cat": "keyboard",
@@ -141,13 +141,13 @@
     "cat": "visual",
     "name": "weak-password notice sits top-right and does not cover the title",
     "ok": true,
-    "note": "{\"present\":false}"
+    "note": "{\"present\":true,\"w\":\"398\",\"x\":\"1025\",\"overlapsTitle\":false,\"buttons\":3}"
   },
   {
     "cat": "visual",
     "name": "footer version matches build",
     "ok": true,
-    "note": "状态实时同步 · UFI-TOOLS 4.1.6-custom.13F50 · MU300_ZYV1.0.0B13"
+    "note": "\">状态实时同步 · UFI-TOOLS 4.1.6-custom.16F50 · MU300_ZYV1.0.0B13"
   },
   {
     "cat": "errors",

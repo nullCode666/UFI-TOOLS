@@ -294,7 +294,7 @@
         </section>
         <section class="ua-plugin-slot d-plugin-slot" aria-label="${S.pluginsExt}"><slot name="ua-plugins-d"></slot></section>
       </div>
-      <footer class="d-footnote">"><span><i></i>${S.liveSync} · ${S.brand} 4.1.6-custom.15</span><span data-bind="footerModel">${S.brand}</span></footer>
+      <footer class="d-footnote">"><span><i></i>${S.liveSync} · ${S.brand} 4.1.6-custom.16</span><span data-bind="footerModel">${S.brand}</span></footer>
     </main>`
 
   shadow.innerHTML = `<link rel="stylesheet" href="/style/apple-ui.css">${ICONS}<div class="ua-mobile">${homeTemplate}</div><div class="ua-desktop">${desktopTemplate}</div>`
@@ -427,7 +427,7 @@
     const model = d.nickname || d.model || 'UFI'
     setText('model', String(model))
     document.querySelectorAll('.a-login-device-name').forEach(el => { el.textContent = String(model) })
-    setText('footerModel', `${model} · ${d.cr_version || '4.1.6-custom.15'}`)
+    setText('footerModel', `${model} · ${d.cr_version || '4.1.6-custom.16'}`)
     const clients = n(d.wifi_access_sta_num)
     setText('clientsText', clients === null ? S.sampleNote : (lang === 'zh' ? `随身 Wi‑Fi · ${clients} 台设备在线` : `Portable Wi-Fi · ${clients} client${clients === 1 ? '' : 's'} online`))
     setText('desktopSubtitle', lang === 'zh' ? '实时掌握网络与设备状态' : 'Live network and device status')
@@ -684,6 +684,7 @@
   function closeSheets() {
     portal.querySelectorAll('.ua-overlay').forEach(o => o.dispatchEvent(new Event('ua-close')))
     portal.replaceChildren()
+    if (sheetSaved) closeLegacySheet(true)
   }
   function overlayShell({ title, subtitle, glyph, tone = 'blue', content }) {
     if (window.UFIMihomoControl && typeof window.UFIMihomoControl.close === 'function') window.UFIMihomoControl.close()
@@ -827,7 +828,7 @@
           <div class="ua-section-label">${S.appearance}</div><div class="ua-list">
           <div class="ua-row" style="cursor:default">${`<span class="ua-row-icon tone-blue">${ico(getThemePref() === 'dark' ? 'moon' : 'sun')}</span>`}<span class="ua-row-copy"><strong>${S.theme}</strong><small>${S.themeDesc}</small></span></div>
           <div class="ua-theme-options"><button class="ua-theme-option" type="button" data-theme-choice="auto">${S.themeAuto}</button><button class="ua-theme-option" type="button" data-theme-choice="light">${S.themeLight}</button><button class="ua-theme-option" type="button" data-theme-choice="dark">${S.themeDark}</button></div>
-          </div><p class="ua-note">${S.brand} 4.1.6-custom.15 · Apple-style UI</p>`
+          </div><p class="ua-note">${S.brand} 4.1.6-custom.16 · Apple-style UI</p>`
       })
       applyTheme()
       return
@@ -1050,11 +1051,14 @@
       Promise.resolve(onConfirm && onConfirm()).catch(() => {}).finally(() => closeSheets())
     })
     portal.appendChild(overlay)
-    // focus management: move focus in, keep Tab inside, restore on close
+    manageSheetFocus(overlay, returnFocusTo, overlay.querySelector('[data-ua-close]'))
+    return overlay
+  }
+  // Shared focus management for every sheet: move focus in, keep Tab inside, restore on close.
+  function manageSheetFocus(overlay, returnFocusTo, firstTarget) {
     const previouslyFocused = returnFocusTo || document.activeElement
     const focusables = () => Array.from(overlay.querySelectorAll('button, [href], input, select, textarea, [tabindex]:not([tabindex="-1"])')).filter(el => !el.disabled && el.offsetParent !== null)
-    const first = overlay.querySelector('[data-ua-close]') || focusables()[0]
-    setTimeout(() => { first && first.focus() }, 30)
+    setTimeout(() => { const f = firstTarget || focusables()[0]; f && f.focus() }, 30)
     const onKey = event => {
       if (event.key !== 'Tab') return
       const list = focusables(); if (!list.length) return
@@ -1063,12 +1067,71 @@
       else if (!event.shiftKey && (current === -1 || current === list.length - 1)) { event.preventDefault(); list[0].focus() }
     }
     overlay.addEventListener('keydown', onKey)
-    const restoreFocus = () => {
+    overlay.addEventListener('ua-close', () => {
       overlay.removeEventListener('keydown', onKey)
-      if (previouslyFocused && typeof previouslyFocused.focus === 'function' && previouslyFocused.isConnected) previouslyFocused.focus()
-    }
-    overlay.addEventListener('ua-close', restoreFocus, { once: true })
-    return overlay
+      const target = (previouslyFocused && previouslyFocused.isConnected && previouslyFocused.focus) ? previouslyFocused
+        : (shadow.querySelector('#uaDesktopRoute h1') || shadow.querySelector('#uaMobileRoute h1') || null)
+      if (target) { if (!target.hasAttribute('tabindex')) target.setAttribute('tabindex', '-1'); target.focus({ preventScroll: true }) }
+    }, { once: true })
+  }
+
+  // ---- Secondary legacy dialogs (edit plugin, add task, APN edit…) as Apple sheets ----
+  // These are short, contextual tasks: HIG says sheet, not page. The dialog's
+  // inner .modal is lifted into the shadow sheet; its .mask stays behind, hidden.
+  let sheetSaved = null
+  function openLegacySheet(sel) {
+    const el = document.querySelector(sel)
+    if (!el) return false
+    // a dialog that is already adopted as a routed page must not be lifted again
+    if (legacyMount.contains(el) || (savedLegacy && savedLegacy.el === el)) return false
+    // dialogs the shell hides on purpose (first-visit donation overlay) stay hidden
+    if (el.id === 'payModal' || el.closest('#payModal')) return false
+    const host = el.classList.contains('mask') ? el : null
+    const inner = host ? el.querySelector(':scope > .modal') : el
+    if (!inner) return false
+    if (sheetSaved) closeLegacySheet(true)
+    const titleEl = inner.querySelector('.title')
+    const title = titleEl ? (titleEl.textContent || '').trim().split(/[\n\s]{2,}/)[0].slice(0, 40) : ''
+    // a title bar with actions (export / enable / disable) survives as a toolbar row
+    if (titleEl && titleEl.querySelector('button, .btn')) titleEl.setAttribute('data-ua-titlebar', '')
+    sheetSaved && (sheetSaved.titlebar = titleEl && titleEl.hasAttribute('data-ua-titlebar') ? titleEl : null)
+    sheetSaved = { sel, el, host, inner, parent: inner.parentElement, next: inner.nextElementSibling, trigger: document.activeElement }
+    portal.replaceChildren()
+    const overlay = document.createElement('div')
+    overlay.className = 'ua-overlay'; overlay.dataset.uaOverlay = 'true'; overlay.dataset.uaSheet = sel
+    overlay.innerHTML = `<div class="scrim" data-ua-close></div>
+      <section class="sheet ua-legacy-sheet" role="dialog" aria-modal="true" aria-label="${esc(title || S.confirmTitle)}">
+        <div class="grabber"></div>
+        <header class="sheet-head"><div class="sheet-title-group"><div><h2>${esc(title || S.confirmTitle)}</h2></div></div><button class="close-circle" type="button" data-ua-close aria-label="${S.close}">${ico('x')}</button></header>
+        <div class="ua-legacy-sheet-body"></div>
+      </section>`
+    overlay.addEventListener('click', event => {
+      if (!event.target.closest('[data-ua-close]')) return
+      // route through the legacy close so its own side effects run
+      if (window.closeModal) window.closeModal(sel)
+      else closeLegacySheet()
+    })
+    portal.appendChild(overlay)
+    overlay.querySelector('.ua-legacy-sheet-body').appendChild(inner)
+    if (host) host.classList.add('ua-sheet-host')
+    inner.style.opacity = '1'; inner.style.display = 'block'
+    // buttons in the dialog that close it are redundant with the sheet's ×
+    inner.querySelectorAll('button').forEach(b => { if (/close/i.test(b.getAttribute('onclick') || '') || /^(关闭|close)$/i.test((b.textContent || '').trim())) b.style.setProperty('display', 'none', 'important') })
+    manageSheetFocus(overlay, sheetSaved.trigger && sheetSaved.trigger.focus ? sheetSaved.trigger : null)
+    return true
+  }
+  function closeLegacySheet(silent) {
+    if (!sheetSaved) return
+    const { el, host, inner, parent, next } = sheetSaved
+    if (parent && parent.isConnected) parent.insertBefore(inner, next && next.parentNode === parent ? next : null)
+    if (host) host.classList.remove('ua-sheet-host')
+    if (sheetSaved.titlebar) sheetSaved.titlebar.removeAttribute('data-ua-titlebar')
+    inner.style.opacity = '0'; inner.style.display = 'none'
+    // always let the legacy close run: it hides the mask and fires the dialog's own callbacks
+    if (typeof nativeCloseModal === 'function') nativeCloseModal.call(window, sheetSaved.sel, 0)
+    else if (host) host.style.display = 'none'
+    sheetSaved = null
+    if (!silent) closeSheets()
   }
 
   // ---- legacy dialog adoption -------------------------------------------
@@ -1247,12 +1310,21 @@
     new MutationObserver(promote).observe(legacyToastHost, { childList: true })
   }
   window.showModal = function (sel, ...rest) {
+    const isRouted = pendingLegacy && sel === pendingLegacy.modal
     const r = nativeShowModal.call(this, sel, ...rest)
-    if (pendingLegacy && sel === pendingLegacy.modal) adoptLegacyNode(pendingLegacy, document.querySelector(sel))
+    if (isRouted) { adoptLegacyNode(pendingLegacy, document.querySelector(sel)); return r }
+    // any other dialog opened while the Apple shell is active becomes a sheet
+    if (typeof sel === 'string' && sel.startsWith('#') && document.querySelector(sel)) openLegacySheet(sel)
     return r
   }
   window.closeModal = function (sel, ...rest) {
-    if (savedLegacy && (!sel || sel === '#' + savedLegacy.el.id)) { navigate('overview'); return }
+    if (savedLegacy && (!sel || sel === '#' + savedLegacy.el.id)) {
+      // The page owns this dialog now. Legacy flows "close" it before opening a
+      // sibling (APN view/edit, plugin editor) and expect it to still be there
+      // afterwards, so a close is a no-op; leaving the page is hash-driven.
+      return
+    }
+    if (sheetSaved && (!sel || sel === sheetSaved.sel || (sheetSaved.host && sel === '#' + sheetSaved.host.id))) { closeLegacySheet(); return }
     return nativeCloseModal.call(this, sel, ...rest)
   }
 
@@ -1282,11 +1354,11 @@
     const back = route === 'proxy' ? `<button class="ua-back" type="button" data-action="back" aria-label="${S.back}">${ico('chevron')}</button>` : ''
     const legacyBack = LEGACY_PAGES[route] ? `<button class="ua-back" type="button" data-action="back" aria-label="${S.back}">${ico('chevron')}</button>` : ''
     const b = back || legacyBack
-    return `<div class="ua-route-scroll"><header class="ua-page-header${b ? ' has-back' : ''}">${b}<div>${crumbs(route) || `<span class="brand-kicker">${S.brand}</span>`}<h1 tabindex="-1">${esc(meta.title)}</h1><p>${esc(meta.subtitle)}</p></div></header><div class="ua-route-content">${meta.content}</div><p class="ua-note">${S.brand} 4.1.6-custom.15</p></div>`
+    return `<div class="ua-route-scroll"><header class="ua-page-header${b ? ' has-back' : ''}">${b}<div>${crumbs(route) || `<span class="brand-kicker">${S.brand}</span>`}<h1 tabindex="-1">${esc(meta.title)}</h1><p>${esc(meta.subtitle)}</p></div></header><div class="ua-route-content">${meta.content}</div><p class="ua-note">${S.brand} 4.1.6-custom.16</p></div>`
   }
   function desktopPageShell(meta, route) {
     const action = route === 'proxy' ? '' : `<button class="d-proxy-btn" type="button" data-route="proxy">${ico('globe')}<span>${S.proxy}</span></button>`
-    return `<header class="d-head"><div>${crumbs(route)}<h1 tabindex="-1">${esc(meta.title)}</h1><p>${S.brand} · ${esc(meta.subtitle)}</p></div><div class="d-actions"><span class="d-sync"><i></i>${S.onlineNow}</span>${action}</div></header><div class="ua-route-content ua-desktop-content ${meta.desktopClass}">${meta.content}</div><footer class="d-footnote"><span><i></i>${S.liveSync} · ${S.brand} 4.1.6-custom.15</span><span data-bind="footerModel">${S.brand}</span></footer>`
+    return `<header class="d-head"><div>${crumbs(route)}<h1 tabindex="-1">${esc(meta.title)}</h1><p>${S.brand} · ${esc(meta.subtitle)}</p></div><div class="d-actions"><span class="d-sync"><i></i>${S.onlineNow}</span>${action}</div></header><div class="ua-route-content ua-desktop-content ${meta.desktopClass}">${meta.content}</div><footer class="d-footnote"><span><i></i>${S.liveSync} · ${S.brand} 4.1.6-custom.16</span><span data-bind="footerModel">${S.brand}</span></footer>`
   }
 
   function renderRoute(route = parseRoute(), options = {}) {

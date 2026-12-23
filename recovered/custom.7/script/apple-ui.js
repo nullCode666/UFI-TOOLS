@@ -214,6 +214,7 @@
             <div class="health-item"><span>${S.temp}</span><strong><span data-bind="tempValue">--</span><small>°C</small></strong></div>
           </div>
         </section>
+        <section class="ua-plugin-slot" aria-label="${S.pluginsExt}"><slot name="ua-plugins-m"></slot></section>
       </div>
       <nav class="tabbar" aria-label="${S.mainNav}">
         <button class="tab active" type="button" data-tab="overview">${ico('home')}<span>${S.overview}</span></button>
@@ -291,8 +292,9 @@
             <div class="d-vital"><span>${ico('clock')}${S.uptime}</span><strong><span data-bind="upValue">--</span><small data-bind="upUnit"></small></strong></div>
           </div>
         </section>
+        <section class="ua-plugin-slot d-plugin-slot" aria-label="${S.pluginsExt}"><slot name="ua-plugins-d"></slot></section>
       </div>
-      <footer class="d-footnote"><span><i></i>${S.liveSync} · ${S.brand} 4.1.6-custom.14</span><span data-bind="footerModel">${S.brand}</span></footer>
+      <footer class="d-footnote">"><span><i></i>${S.liveSync} · ${S.brand} 4.1.6-custom.15</span><span data-bind="footerModel">${S.brand}</span></footer>
     </main>`
 
   shadow.innerHTML = `<link rel="stylesheet" href="/style/apple-ui.css">${ICONS}<div class="ua-mobile">${homeTemplate}</div><div class="ua-desktop">${desktopTemplate}</div>`
@@ -425,7 +427,7 @@
     const model = d.nickname || d.model || 'UFI'
     setText('model', String(model))
     document.querySelectorAll('.a-login-device-name').forEach(el => { el.textContent = String(model) })
-    setText('footerModel', `${model} · ${d.cr_version || '4.1.6-custom.14'}`)
+    setText('footerModel', `${model} · ${d.cr_version || '4.1.6-custom.15'}`)
     const clients = n(d.wifi_access_sta_num)
     setText('clientsText', clients === null ? S.sampleNote : (lang === 'zh' ? `随身 Wi‑Fi · ${clients} 台设备在线` : `Portable Wi-Fi · ${clients} client${clients === 1 ? '' : 's'} online`))
     setText('desktopSubtitle', lang === 'zh' ? '实时掌握网络与设备状态' : 'Live network and device status')
@@ -825,7 +827,7 @@
           <div class="ua-section-label">${S.appearance}</div><div class="ua-list">
           <div class="ua-row" style="cursor:default">${`<span class="ua-row-icon tone-blue">${ico(getThemePref() === 'dark' ? 'moon' : 'sun')}</span>`}<span class="ua-row-copy"><strong>${S.theme}</strong><small>${S.themeDesc}</small></span></div>
           <div class="ua-theme-options"><button class="ua-theme-option" type="button" data-theme-choice="auto">${S.themeAuto}</button><button class="ua-theme-option" type="button" data-theme-choice="light">${S.themeLight}</button><button class="ua-theme-option" type="button" data-theme-choice="dark">${S.themeDark}</button></div>
-          </div><p class="ua-note">${S.brand} 4.1.6-custom.14 · Apple-style UI</p>`
+          </div><p class="ua-note">${S.brand} 4.1.6-custom.15 · Apple-style UI</p>`
       })
       applyTheme()
       return
@@ -1077,6 +1079,52 @@
   legacyMount.id = 'ufiLegacyMount'
   legacyMount.setAttribute('slot', 'ua-legacy')
   host.appendChild(legacyMount)
+  // ---- community plugins -------------------------------------------------
+  // Plugins inject markup next to the legacy function grid, which the Apple
+  // shell hides. Anything that appears under the legacy container and is not
+  // native chrome or a dialog is a plugin's output: give it a slot on the
+  // overview so it stays visible.
+  const pluginMount = document.createElement('div')
+  pluginMount.id = 'ufiPluginMount'
+  pluginMount.setAttribute('slot', 'ua-plugins-m')
+  host.appendChild(pluginMount)
+  // Community plugins follow the documented convention: they inject next to
+  // (or inside) `.functions-container`. Everything sharing that parent, or
+  // inside it, that is not the container itself is plugin output.
+  const functionsRoot = document.querySelector('#BG_OVERLAY .functions-container')
+  const isPluginOutput = node => {
+    if (!(node instanceof Element)) return false
+    if (node === functionsRoot || node.closest('.mask, .modal')) return false
+    if (/^(STYLE|SCRIPT|LINK|META)$/.test(node.tagName)) return false
+    // native chrome that lives beside the function grid: section titles, collapse toggles, badges
+    if (node.matches('.title, .collapse, .tip, [data-i18n], [id^="collapseBtn"], [id^="UNREAD"], .collapse_box')) return false
+    // legacy wrappers carry i18n-tagged controls (login/logout bar, action rows); plugins don't
+    if (node.querySelector && node.querySelector('[data-i18n]') && !node.querySelector('script')) return false
+    const parent = node.parentElement
+    if (!parent) return false
+    if (parent.classList && parent.classList.contains('functions-container')) return true
+    return !!(functionsRoot && parent === functionsRoot.parentElement)
+  }
+  const adoptPluginNode = node => {
+    if (!(node instanceof Element)) return
+    if (node.id === 'ufiPluginMount' || node.id === 'ufiAppleApp' || node.closest('#ufiPluginMount')) return
+    if (!isPluginOutput(node)) return
+    pluginMount.appendChild(node)
+  }
+  if (functionsRoot) {
+    const siblings = functionsRoot.parentElement ? functionsRoot.parentElement.children : []
+    Array.from(siblings).forEach(adoptPluginNode)
+    Array.from(functionsRoot.children).forEach(adoptPluginNode)
+  }
+  const legacyContainer = document.querySelector('#BG_OVERLAY > .container')
+  if (legacyContainer) {
+    new MutationObserver(records => {
+      records.forEach(r => r.addedNodes.forEach(adoptPluginNode))
+    }).observe(legacyContainer, { childList: true, subtree: true })
+  }
+  const routePluginSlot = () => { pluginMount.slot = window.innerWidth >= 800 ? 'ua-plugins-d' : 'ua-plugins-m' }
+  routePluginSlot()
+
   const nativeShowModal = window.showModal
   const nativeCloseModal = window.closeModal
   let pendingLegacy = null
@@ -1234,11 +1282,11 @@
     const back = route === 'proxy' ? `<button class="ua-back" type="button" data-action="back" aria-label="${S.back}">${ico('chevron')}</button>` : ''
     const legacyBack = LEGACY_PAGES[route] ? `<button class="ua-back" type="button" data-action="back" aria-label="${S.back}">${ico('chevron')}</button>` : ''
     const b = back || legacyBack
-    return `<div class="ua-route-scroll"><header class="ua-page-header${b ? ' has-back' : ''}">${b}<div>${crumbs(route) || `<span class="brand-kicker">${S.brand}</span>`}<h1 tabindex="-1">${esc(meta.title)}</h1><p>${esc(meta.subtitle)}</p></div></header><div class="ua-route-content">${meta.content}</div><p class="ua-note">${S.brand} 4.1.6-custom.14</p></div>`
+    return `<div class="ua-route-scroll"><header class="ua-page-header${b ? ' has-back' : ''}">${b}<div>${crumbs(route) || `<span class="brand-kicker">${S.brand}</span>`}<h1 tabindex="-1">${esc(meta.title)}</h1><p>${esc(meta.subtitle)}</p></div></header><div class="ua-route-content">${meta.content}</div><p class="ua-note">${S.brand} 4.1.6-custom.15</p></div>`
   }
   function desktopPageShell(meta, route) {
     const action = route === 'proxy' ? '' : `<button class="d-proxy-btn" type="button" data-route="proxy">${ico('globe')}<span>${S.proxy}</span></button>`
-    return `<header class="d-head"><div>${crumbs(route)}<h1 tabindex="-1">${esc(meta.title)}</h1><p>${S.brand} · ${esc(meta.subtitle)}</p></div><div class="d-actions"><span class="d-sync"><i></i>${S.onlineNow}</span>${action}</div></header><div class="ua-route-content ua-desktop-content ${meta.desktopClass}">${meta.content}</div><footer class="d-footnote"><span><i></i>${S.liveSync} · ${S.brand} 4.1.6-custom.14</span><span data-bind="footerModel">${S.brand}</span></footer>`
+    return `<header class="d-head"><div>${crumbs(route)}<h1 tabindex="-1">${esc(meta.title)}</h1><p>${S.brand} · ${esc(meta.subtitle)}</p></div><div class="d-actions"><span class="d-sync"><i></i>${S.onlineNow}</span>${action}</div></header><div class="ua-route-content ua-desktop-content ${meta.desktopClass}">${meta.content}</div><footer class="d-footnote"><span><i></i>${S.liveSync} · ${S.brand} 4.1.6-custom.15</span><span data-bind="footerModel">${S.brand}</span></footer>`
   }
 
   function renderRoute(route = parseRoute(), options = {}) {
@@ -1409,7 +1457,7 @@
   window.addEventListener('hashchange', () => renderRoute(parseRoute()))
   window.addEventListener('popstate', () => renderRoute(parseRoute(), { animate: false }))
   const layoutMedia = window.matchMedia ? window.matchMedia('(min-width: 800px)') : null
-  if (layoutMedia && layoutMedia.addEventListener) layoutMedia.addEventListener('change', () => { if (currentRoute !== 'overview') renderRoute(currentRoute, { animate: false }) })
+  if (layoutMedia && layoutMedia.addEventListener) layoutMedia.addEventListener('change', () => { routePluginSlot(); if (currentRoute !== 'overview') renderRoute(currentRoute, { animate: false }) })
 
   window.UFIAppleUI = Object.freeze({
     host,

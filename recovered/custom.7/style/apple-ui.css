@@ -957,3 +957,11 @@
 .ua-page-tool { width: auto !important; height: 36px !important; margin: 0 !important; padding: 0 14px 0 10px !important; border-radius: 10px !important; font-size: 13.5px !important; gap: 4px !important; }
 .ua-page-tool .icon { width: 14px; height: 14px; transform: rotate(180deg); opacity: .7; }
 .ua-desktop-content .ua-page-tools { margin-top: -2px; }
+
+/* ---- Community plugins on the overview ---- */
+.ua-plugin-slot { display: block; margin-top: 18px; }
+.ua-plugin-slot:empty, .ua-plugin-slot:not(:has(*)) { display: none; }
+.ua-plugin-slot::slotted(*) { display: block; width: 100%; }
+.ua-plugin-slot::slotted(> style), .ua-plugin-slot::slotted(> script) { display: none !important; }
+.d-plugin-slot { grid-column: 1 / -1; margin-top: 0; }
+.ua-desktop .d-plugin-slot:not(:has(*)) { display: none; }

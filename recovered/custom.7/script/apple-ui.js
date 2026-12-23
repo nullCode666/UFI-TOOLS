@@ -292,7 +292,7 @@
           </div>
         </section>
       </div>
-      <footer class="d-footnote"><span><i></i>${S.liveSync} · ${S.brand} 4.1.6-custom.11</span><span data-bind="footerModel">${S.brand}</span></footer>
+      <footer class="d-footnote"><span><i></i>${S.liveSync} · ${S.brand} 4.1.6-custom.12</span><span data-bind="footerModel">${S.brand}</span></footer>
     </main>`
 
   shadow.innerHTML = `<link rel="stylesheet" href="/style/apple-ui.css">${ICONS}<div class="ua-mobile">${homeTemplate}</div><div class="ua-desktop">${desktopTemplate}</div>`
@@ -415,6 +415,7 @@
   }
 
   function updateData() {
+    if (typeof syncSwitches === 'function') try { syncSwitches() } catch (_) {}
     const d = window.UFI_DATA || {}
     if (!dataReady && Object.keys(d).length > 0) {
       dataReady = true
@@ -424,7 +425,7 @@
     const model = d.nickname || d.model || 'UFI'
     setText('model', String(model))
     document.querySelectorAll('.a-login-device-name').forEach(el => { el.textContent = String(model) })
-    setText('footerModel', `${model} · ${d.cr_version || '4.1.6-custom.11'}`)
+    setText('footerModel', `${model} · ${d.cr_version || '4.1.6-custom.12'}`)
     const clients = n(d.wifi_access_sta_num)
     setText('clientsText', clients === null ? S.sampleNote : (lang === 'zh' ? `随身 Wi‑Fi · ${clients} 台设备在线` : `Portable Wi-Fi · ${clients} client${clients === 1 ? '' : 's'} online`))
     setText('desktopSubtitle', lang === 'zh' ? '实时掌握网络与设备状态' : 'Live network and device status')
@@ -571,6 +572,8 @@
   const legacyMasks = Array.from(document.querySelectorAll('#BG_OVERLAY > .container > .mask'))
   const hasVisibleLegacyMask = () => legacyMasks.some(mask => {
     if (mask.hidden) return false
+    // a dialog adopted into a routed page is page content, not an overlay
+    if (mask.classList.contains('ua-embedded')) return false
     const style = window.getComputedStyle(mask)
     return style.display !== 'none' && style.visibility !== 'hidden'
   })
@@ -698,7 +701,11 @@
     portal.appendChild(overlay)
   }
 
-  const row = (target, icon, tone, title, desc = '', extra = '') => `<button class="ua-row" type="button" ${target}>${`<span class="ua-row-icon tone-${tone}">${ico(icon)}</span>`}<span class="ua-row-copy"><strong>${esc(title)}</strong>${desc ? `<small>${esc(desc)}</small>` : ''}</span>${extra}${ico('chevron')}</button>`
+  const row = (target, icon, tone, title, desc = '', extra = '') => {
+    const body = `<span class="ua-row-icon tone-${tone}">${ico(icon)}</span><span class="ua-row-copy"><strong>${esc(title)}</strong>${desc ? `<small>${esc(desc)}</small>` : ''}</span>`
+    if (/^data-switch=/.test(target)) return `<div class="ua-row ua-row-switch">${body}<button type="button" class="switch" role="switch" aria-checked="false" ${target} aria-label="${esc(title)}"></button></div>`
+    return `<button class="ua-row" type="button" ${target}>${body}${extra}${ico('chevron')}</button>`
+  }
 
   // Every legacy entry point is a first-class route. `btn` is the legacy
   // button that owns the business logic, `modal` is the dialog it opens
@@ -738,7 +745,9 @@
   const LEGACY_KEYS = Object.keys(LEGACY_PAGES)
   const legacyTarget = id => {
     const key = LEGACY_KEYS.find(k => LEGACY_PAGES[k].btn === id)
-    return key ? `data-route="${key}"` : `data-legacy="${id}"`
+    if (!key) return `data-legacy="${id}"`
+    // single-state features stay on the list as a switch; nothing to navigate to
+    return LEGACY_PAGES[key].toggle ? `data-switch="${key}"` : `data-route="${key}"`
   }
   const legacyRoute = id => LEGACY_KEYS.find(k => LEGACY_PAGES[k].btn === id) || ''
 
@@ -815,7 +824,7 @@
           <div class="ua-section-label">${S.appearance}</div><div class="ua-list">
           <div class="ua-row" style="cursor:default">${`<span class="ua-row-icon tone-blue">${ico(getThemePref() === 'dark' ? 'moon' : 'sun')}</span>`}<span class="ua-row-copy"><strong>${S.theme}</strong><small>${S.themeDesc}</small></span></div>
           <div class="ua-theme-options"><button class="ua-theme-option" type="button" data-theme-choice="auto">${S.themeAuto}</button><button class="ua-theme-option" type="button" data-theme-choice="light">${S.themeLight}</button><button class="ua-theme-option" type="button" data-theme-choice="dark">${S.themeDark}</button></div>
-          </div><p class="ua-note">${S.brand} 4.1.6-custom.11 · Apple-style UI</p>`
+          </div><p class="ua-note">${S.brand} 4.1.6-custom.12 · Apple-style UI</p>`
       })
       applyTheme()
       return
@@ -983,6 +992,30 @@
     $$('[data-bind="toggleState"]').forEach(el => { el.textContent = on ? S.stateOn : S.stateOff; el.classList.toggle('is-on', on) })
     $$('[data-action="legacy-toggle"]').forEach(el => { el.textContent = on ? S.toggleOff : S.toggleOn })
   }
+  function syncSwitches() {
+    LEGACY_KEYS.forEach(key => {
+      const page = LEGACY_PAGES[key]; if (!page.toggle) return
+      const btn = old(page.btn); if (!btn) return
+      const on = /active/.test(btn.style.backgroundColor || '')
+      $$(`[data-switch="${key}"]`).forEach(el => {
+        el.setAttribute('aria-checked', on ? 'true' : 'false')
+        const sw = el.classList.contains('switch') ? el : el.querySelector('.switch')
+        if (sw) sw.setAttribute('aria-checked', on ? 'true' : 'false')
+      })
+    })
+  }
+  function flipSwitch(key) {
+    const page = LEGACY_PAGES[key]; if (!page || !page.toggle) return
+    if (!requireLogin()) return
+    const btn = old(page.btn); if (!btn) return
+    const on = /active/.test(btn.style.backgroundColor || '')
+    confirmSheet({
+      title: page.title(), glyph: page.icon, tone: on ? 'orange' : 'blue',
+      message: (on ? S.toggleConfirmOff : S.toggleConfirmOn).replace('{t}', page.title()),
+      confirmLabel: on ? S.toggleOff : S.toggleOn,
+      onConfirm: () => { btn.click(); setTimeout(() => { syncSwitches(); updateData() }, 1500) }
+    })
+  }
 
   // Confirmation sheet for anything that changes device state.
   function confirmSheet({ title, message, confirmLabel, tone = 'blue', glyph = 'info', onConfirm }) {
@@ -1129,11 +1162,11 @@
     const back = route === 'proxy' ? `<button class="ua-back" type="button" data-action="back" aria-label="${S.back}">${ico('chevron')}</button>` : ''
     const legacyBack = LEGACY_PAGES[route] ? `<button class="ua-back" type="button" data-action="back" aria-label="${S.back}">${ico('chevron')}</button>` : ''
     const b = back || legacyBack
-    return `<div class="ua-route-scroll"><header class="ua-page-header${b ? ' has-back' : ''}">${b}<div><span class="brand-kicker">${S.brand}</span><h1 tabindex="-1">${esc(meta.title)}</h1><p>${esc(meta.subtitle)}</p></div></header><div class="ua-route-content">${meta.content}</div><p class="ua-note">${S.brand} 4.1.6-custom.11</p></div>`
+    return `<div class="ua-route-scroll"><header class="ua-page-header${b ? ' has-back' : ''}">${b}<div><span class="brand-kicker">${S.brand}</span><h1 tabindex="-1">${esc(meta.title)}</h1><p>${esc(meta.subtitle)}</p></div></header><div class="ua-route-content">${meta.content}</div><p class="ua-note">${S.brand} 4.1.6-custom.12</p></div>`
   }
   function desktopPageShell(meta, route) {
     const action = route === 'proxy' ? '' : `<button class="d-proxy-btn" type="button" data-route="proxy">${ico('globe')}<span>${S.proxy}</span></button>`
-    return `<header class="d-head"><div><h1 tabindex="-1">${esc(meta.title)}</h1><p>${S.brand} · ${esc(meta.subtitle)}</p></div><div class="d-actions"><span class="d-sync"><i></i>${S.onlineNow}</span>${action}</div></header><div class="ua-route-content ua-desktop-content ${meta.desktopClass}">${meta.content}</div><footer class="d-footnote"><span><i></i>${S.liveSync} · ${S.brand} 4.1.6-custom.11</span><span data-bind="footerModel">${S.brand}</span></footer>`
+    return `<header class="d-head"><div><h1 tabindex="-1">${esc(meta.title)}</h1><p>${S.brand} · ${esc(meta.subtitle)}</p></div><div class="d-actions"><span class="d-sync"><i></i>${S.onlineNow}</span>${action}</div></header><div class="ua-route-content ua-desktop-content ${meta.desktopClass}">${meta.content}</div><footer class="d-footnote"><span><i></i>${S.liveSync} · ${S.brand} 4.1.6-custom.12</span><span data-bind="footerModel">${S.brand}</span></footer>`
   }
 
   function renderRoute(route = parseRoute(), options = {}) {
@@ -1187,6 +1220,7 @@
       void target.offsetWidth
       target.classList.add('ua-page-enter')
     }
+    syncSwitches()
   }
 
   function navigate(route) {
@@ -1268,6 +1302,8 @@
       applyTheme()
       return
     }
+    const switchEl = event.target.closest('[data-switch]')
+    if (switchEl) { event.preventDefault(); flipSwitch(switchEl.dataset.switch); return }
     const routeEl = event.target.closest('[data-route]')
     if (routeEl) { event.preventDefault(); navigate(routeEl.dataset.route); return }
     const actionEl = event.target.closest('[data-action]')
@@ -1294,6 +1330,8 @@
   updateData()
   mirrorAuth()
   renderRoute(parseRoute(), { animate: false })
+  setInterval(syncSwitches, 2000)
+  setTimeout(syncSwitches, 1500)
   window.addEventListener('hashchange', () => renderRoute(parseRoute()))
   window.addEventListener('popstate', () => renderRoute(parseRoute(), { animate: false }))
   const layoutMedia = window.matchMedia ? window.matchMedia('(min-width: 800px)') : null
@@ -1317,6 +1355,7 @@
   const hostStyle = document.createElement('style')
   hostStyle.id = 'ufi-apple-host-style'
   hostStyle.textContent = `
+    html[data-ufi-ui="apple"] { overflow: hidden auto !important; height: auto !important; max-height: none !important; min-height: 100% !important; position: static !important; }
     html[data-ufi-ui="apple"], html[data-ufi-ui="apple"] body { background: #F2F2F7 !important; color: #1C1C1E !important; }
     html[data-ufi-ui="apple"][data-ufi-theme="dark"], html[data-ufi-ui="apple"][data-ufi-theme="dark"] body { background: #000 !important; color: #F5F5F7 !important; }
     html[data-ufi-ui="apple"] body { font-family: var(--font, -apple-system, "Segoe UI", "Microsoft YaHei UI", sans-serif) !important; font-weight: 400 !important; text-shadow: none !important; height: auto !important; min-height: 100vh; overflow-x: clip !important; overflow-y: visible !important; transform: none !important; -webkit-transform: none !important; -webkit-backface-visibility: visible !important; backface-visibility: visible !important; }

@@ -265,22 +265,49 @@ html[data-ufi-ui="apple"] .a-login-sheet .a-hidden { display: none !important; }
   .a-login-head { padding-top: 14px; }
 }
 
-/* ---- Legacy dialogs adopted as routed pages (light DOM, keeps style.css applying) ---- */
+/* ==========================================================================
+   Legacy dialogs adopted as routed pages
+   The dialog stays in the light DOM so style.css keeps applying; these rules
+   re-shape it into the Apple page language: no modal chrome, no inline
+   font-size/margin noise, tinted buttons by intent, inset list rows.
+   ========================================================================== */
 html[data-ufi-ui="apple"] #ufiLegacyMount {
   --dark-bgi-color: rgba(248, 248, 250, 0.96);
   --dark-tag-color: rgba(118, 118, 128, 0.12);
   --dark-btn-color: rgba(0, 122, 255, 0.10);
   --dark-title-color: #007AFF;
+  --dark-btn-color-active: rgba(0, 122, 255, 0.20);
   --dark-btn-disabled-color: rgba(118, 118, 128, 0.15);
   --dark-text-color: #1C1C1E;
   --dark-card-bg: rgba(118, 118, 128, 0.10);
   --dark-bg-color-transparent: rgba(242, 242, 247, 0.88);
   --dark-card-shadow: none;
   --dark-bg-color: #F2F2F7;
+  --ua-text: #1C1C1E;
+  --ua-secondary: #6E6E73;
+  --ua-tertiary: #8E8E93;
+  --ua-card: #FFFFFF;
+  --ua-card-ring: rgba(0, 0, 0, 0.05);
+  --ua-fill: rgba(118, 118, 128, 0.12);
+  --ua-fill-strong: rgba(118, 118, 128, 0.2);
+  --ua-separator: rgba(60, 60, 67, 0.12);
+  --ua-accent: #007AFF;
+  --ua-accent-soft: rgba(0, 122, 255, 0.12);
+  --ua-accent-soft-hover: rgba(0, 122, 255, 0.2);
+  --ua-accent-ring: rgba(0, 122, 255, 0.35);
+  --ua-danger: #FF3B30;
+  --ua-danger-soft: rgba(255, 59, 48, 0.12);
+  --ua-danger-soft-hover: rgba(255, 59, 48, 0.2);
+  --ua-warning: #B25000;
+  --ua-success: #34C759;
+  --ua-mono: ui-monospace, "SF Mono", Menlo, Consolas, "Courier New", monospace;
   display: block;
   width: 100%;
-  color: var(--dark-text-color);
+  color: var(--ua-text);
   font-family: -apple-system, BlinkMacSystemFont, "SF Pro Text", "PingFang SC", "Segoe UI Variable Text", "Segoe UI", "Microsoft YaHei UI", sans-serif;
+  font-size: 14px;
+  line-height: 1.45;
+  -webkit-font-smoothing: antialiased;
 }
 html[data-ufi-ui="apple"][data-ufi-theme="dark"] #ufiLegacyMount {
   --dark-bgi-color: rgba(28, 28, 30, 0.97);
@@ -293,15 +320,240 @@ html[data-ufi-ui="apple"][data-ufi-theme="dark"] #ufiLegacyMount {
   --dark-card-bg: rgba(120, 120, 128, 0.22);
   --dark-bg-color-transparent: rgba(28, 28, 30, 0.9);
   --dark-bg-color: #000;
+  --ua-text: #F5F5F7;
+  --ua-secondary: #A1A1A6;
+  --ua-tertiary: #8E8E93;
+  --ua-card: #1C1C1E;
+  --ua-card-ring: rgba(255, 255, 255, 0.06);
+  --ua-fill: rgba(120, 120, 128, 0.24);
+  --ua-fill-strong: rgba(120, 120, 128, 0.34);
+  --ua-separator: rgba(84, 84, 88, 0.42);
+  --ua-accent: #0A84FF;
+  --ua-accent-soft: rgba(10, 132, 255, 0.18);
+  --ua-accent-soft-hover: rgba(10, 132, 255, 0.3);
+  --ua-accent-ring: rgba(10, 132, 255, 0.45);
+  --ua-danger: #FF453A;
+  --ua-danger-soft: rgba(255, 69, 58, 0.18);
+  --ua-danger-soft-hover: rgba(255, 69, 58, 0.3);
+  --ua-warning: #FFD60A;
+  --ua-success: #30D158;
 }
-html[data-ufi-ui="apple"] #ufiLegacyMount > .ua-embedded { position: static !important; inset: auto !important; width: 100% !important; height: auto !important; min-height: 0 !important; max-height: none !important; margin: 0 !important; padding: 0 !important; background: transparent !important; box-shadow: none !important; border: 0 !important; transform: none !important; will-change: auto !important; overflow: visible !important; z-index: auto !important; display: block !important; -webkit-backdrop-filter: none !important; backdrop-filter: none !important; }
-html[data-ufi-ui="apple"] #ufiLegacyMount > .ua-embedded.modal { background: transparent !important; }
-html[data-ufi-ui="apple"] #ufiLegacyMount .ua-embedded > .modal,
-html[data-ufi-ui="apple"] #ufiLegacyMount > .modal.ua-embedded > .modal-inner { position: static !important; top: auto !important; left: auto !important; transform: none !important; width: 100% !important; max-width: 100% !important; max-height: none !important; margin: 0 !important; }
-html[data-ufi-ui="apple"] #ufiLegacyMount .modal { background: var(--dark-bgi-color); border-radius: 22px; box-shadow: 0 10px 30px rgba(0,0,0,.08), inset 0 0 0 1px var(--dark-tag-color); padding: 20px 22px; }
-html[data-ufi-ui="apple"] #ufiLegacyMount .modal .title { color: var(--dark-title-color); }
-html[data-ufi-ui="apple"] #ufiLegacyMount .modal .title:first-child { font-size: 20px; font-weight: 720; letter-spacing: -.015em; margin-bottom: 14px !important; }
-html[data-ufi-ui="apple"] #ufiLegacyMount .btn { border-radius: 12px; }
-html[data-ufi-ui="apple"] #ufiLegacyMount input, html[data-ufi-ui="apple"] #ufiLegacyMount select, html[data-ufi-ui="apple"] #ufiLegacyMount textarea { border-radius: 12px; }
-/* Hide the legacy dialog's own close button: the page has a back arrow instead. */
-html[data-ufi-ui="apple"] #ufiLegacyMount [onclick^="closeModal"] { display: none !important; }
+
+/* ---- dialog root: not a modal any more ---- */
+html[data-ufi-ui="apple"] #ufiLegacyMount > .ua-embedded {
+  position: static !important; inset: auto !important; width: 100% !important; max-width: 100% !important; height: auto !important; min-height: 0 !important; max-height: none !important;
+  margin: 0 !important; padding: 0 !important; background: transparent !important; box-shadow: none !important; border: 0 !important;
+  transform: none !important; will-change: auto !important; overflow: visible !important; z-index: auto !important; display: block !important;
+  -webkit-backdrop-filter: none !important; backdrop-filter: none !important; color: var(--ua-text) !important;
+}
+html[data-ufi-ui="apple"] #ufiLegacyMount .ua-embedded > *,
+html[data-ufi-ui="apple"] #ufiLegacyMount .ua-embedded form,
+html[data-ufi-ui="apple"] #ufiLegacyMount .ua-embedded .modal > form { max-width: 100% !important; width: 100% !important; }
+html[data-ufi-ui="apple"] #ufiLegacyMount .ua-embedded > .modal {
+  position: static !important; top: auto !important; left: auto !important; transform: none !important; width: 100% !important; max-width: 100% !important; max-height: none !important;
+  margin: 0 !important; padding: 0 !important; background: transparent !important; box-shadow: none !important; border: 0 !important; overflow: visible !important;
+}
+
+/* ---- typography: kill inline font-size noise, rebuild the hierarchy ---- */
+html[data-ufi-ui="apple"] #ufiLegacyMount * { text-shadow: none !important; box-sizing: border-box; }
+html[data-ufi-ui="apple"] #ufiLegacyMount p,
+html[data-ufi-ui="apple"] #ufiLegacyMount li,
+html[data-ufi-ui="apple"] #ufiLegacyMount label,
+html[data-ufi-ui="apple"] #ufiLegacyMount span { font-size: inherit !important; line-height: inherit !important; color: inherit !important; }
+html[data-ufi-ui="apple"] #ufiLegacyMount .title {
+  font-size: 15px !important; font-weight: 600 !important; font-style: normal !important; color: var(--ua-text) !important;
+  border-left: 0 !important; padding-left: 0 !important; margin: 0 0 12px !important; gap: 8px !important; line-height: 1.35 !important;
+}
+html[data-ufi-ui="apple"] #ufiLegacyMount .title + .title,
+html[data-ufi-ui="apple"] #ufiLegacyMount span.title,
+html[data-ufi-ui="apple"] #ufiLegacyMount .title:not(:first-child) {
+  font-size: 12.5px !important; font-weight: 400 !important; color: var(--ua-secondary) !important; margin: -6px 0 14px !important; line-height: 1.5 !important;
+}
+html[data-ufi-ui="apple"] #ufiLegacyMount .title i,
+html[data-ufi-ui="apple"] #ufiLegacyMount .title[style*="yellow"] { color: var(--ua-warning) !important; }
+html[data-ufi-ui="apple"] #ufiLegacyMount .title[style*="yellow"] { color: var(--ua-warning) !important; }
+html[data-ufi-ui="apple"] #ufiLegacyMount small, html[data-ufi-ui="apple"] #ufiLegacyMount .label-name, html[data-ufi-ui="apple"] #ufiLegacyMount .tip {
+  font-size: 12.5px !important; color: var(--ua-secondary) !important; font-weight: 400 !important;
+}
+html[data-ufi-ui="apple"] #ufiLegacyMount .label-name { min-width: 0 !important; margin-right: 8px !important; flex: 0 0 auto !important; white-space: nowrap !important; }
+html[data-ufi-ui="apple"] #ufiLegacyMount .item > span:first-child, html[data-ufi-ui="apple"] #ufiLegacyMount .item > p:first-child, html[data-ufi-ui="apple"] #ufiLegacyMount .item > label:first-child { flex: 0 0 auto !important; white-space: nowrap !important; }
+html[data-ufi-ui="apple"] #ufiLegacyMount .item:has(> input[type="checkbox"]), html[data-ufi-ui="apple"] #ufiLegacyMount .item:has(> input[type="radio"]), html[data-ufi-ui="apple"] #ufiLegacyMount .item:has(> label > input[type="checkbox"]) { flex-wrap: nowrap !important; }
+html[data-ufi-ui="apple"] #ufiLegacyMount .item > input[type="checkbox"], html[data-ufi-ui="apple"] #ufiLegacyMount .item > input[type="radio"] { flex: 0 0 auto !important; margin: 0 !important; }
+html[data-ufi-ui="apple"] #ufiLegacyMount .item > input[type="radio"] + span, html[data-ufi-ui="apple"] #ufiLegacyMount .item > input[type="checkbox"] + span,
+html[data-ufi-ui="apple"] #ufiLegacyMount .item > label, html[data-ufi-ui="apple"] #ufiLegacyMount .item > label span { white-space: nowrap !important; flex: 0 0 auto !important; }
+/* select with a trailing hint: hint drops under the control, right-aligned caption */
+html[data-ufi-ui="apple"] #ufiLegacyMount div:has(> select + span):not(:has(> select ~ button)) { display: flex !important; flex-wrap: wrap !important; align-items: center !important; gap: 6px 12px !important; margin-bottom: 6px !important; }
+html[data-ufi-ui="apple"] #ufiLegacyMount div:has(> select + span):not(:has(> select ~ button)) > select { flex: 0 1 auto !important; width: auto !important; min-width: 200px !important; max-width: 100% !important; }
+html[data-ufi-ui="apple"] #ufiLegacyMount div:has(> select + span):not(:has(> select ~ button)) > span { flex: 1 1 100% !important; text-align: right !important; font-size: 12px !important; color: var(--ua-tertiary) !important; }
+/* input + button on one line (AT command entry, search-style rows) */
+html[data-ufi-ui="apple"] #ufiLegacyMount div:has(> input + button), html[data-ufi-ui="apple"] #ufiLegacyMount div:has(> input + .btn), html[data-ufi-ui="apple"] #ufiLegacyMount div:has(> select + button) {
+  display: flex !important; flex-wrap: nowrap !important; align-items: center !important; gap: 8px !important;
+}
+html[data-ufi-ui="apple"] #ufiLegacyMount div:has(> input + button) > input, html[data-ufi-ui="apple"] #ufiLegacyMount div:has(> input + .btn) > input, html[data-ufi-ui="apple"] #ufiLegacyMount div:has(> select + button) > select {
+  flex: 1 1 auto !important; width: auto !important; max-width: none !important; min-width: 0 !important; margin: 0 !important;
+}
+html[data-ufi-ui="apple"] #ufiLegacyMount div:has(> input + button) > button, html[data-ufi-ui="apple"] #ufiLegacyMount div:has(> input + .btn) > .btn, html[data-ufi-ui="apple"] #ufiLegacyMount div:has(> select + button) > button { flex: 0 0 auto !important; }
+html[data-ufi-ui="apple"] #ufiLegacyMount pre, html[data-ufi-ui="apple"] #ufiLegacyMount code {
+  font-family: var(--ua-mono) !important; font-size: 12.5px !important; background: var(--ua-fill) !important; color: var(--ua-text) !important;
+  border-radius: 12px !important; padding: 12px 14px !important; margin: 8px 0 !important; white-space: pre-wrap !important; word-break: break-all !important; border: 0 !important;
+}
+
+/* ---- group headers (tagged by refineLegacyNode) ---- */
+html[data-ufi-ui="apple"] #ufiLegacyMount [data-ua-group] {
+  display: flex !important; align-items: center !important; justify-content: space-between !important; gap: 12px !important;
+  margin: 22px 2px 8px !important; padding: 0 !important; font-size: 11.5px !important; font-weight: 650 !important; letter-spacing: .045em !important;
+  text-transform: uppercase !important; color: var(--ua-tertiary) !important; background: transparent !important; border: 0 !important;
+}
+html[data-ufi-ui="apple"] #ufiLegacyMount [data-ua-group]:first-child { margin-top: 4px !important; }
+html[data-ufi-ui="apple"] #ufiLegacyMount [data-ua-group] > .btn,
+html[data-ufi-ui="apple"] #ufiLegacyMount [data-ua-group] > button { margin-left: auto !important; }
+
+/* ---- buttons: tinted by intent, 32px, 10px radius ---- */
+html[data-ufi-ui="apple"] #ufiLegacyMount button,
+html[data-ufi-ui="apple"] #ufiLegacyMount .btn {
+  -webkit-appearance: none !important; appearance: none !important;
+  height: 32px !important; min-height: 32px !important; padding: 0 14px !important; margin: 0 !important; border: 0 !important; border-radius: 10px !important;
+  background: var(--ua-fill) !important; color: var(--ua-text) !important; font-size: 13.5px !important; font-weight: 600 !important; line-height: 32px !important;
+  letter-spacing: -0.005em !important; white-space: nowrap !important; cursor: pointer !important; box-shadow: none !important; text-shadow: none !important;
+  display: inline-flex !important; align-items: center !important; justify-content: center !important; gap: 6px !important; width: auto !important; max-width: 100% !important;
+  transition: background-color .15s ease, transform .1s ease, opacity .15s ease !important;
+}
+html[data-ufi-ui="apple"] #ufiLegacyMount button:hover, html[data-ufi-ui="apple"] #ufiLegacyMount .btn:hover { background: var(--ua-fill-strong) !important; }
+html[data-ufi-ui="apple"] #ufiLegacyMount button:active, html[data-ufi-ui="apple"] #ufiLegacyMount .btn:active { transform: scale(.97) !important; }
+html[data-ufi-ui="apple"] #ufiLegacyMount button:focus-visible { outline: none !important; box-shadow: 0 0 0 3px var(--ua-accent-ring) !important; }
+html[data-ufi-ui="apple"] #ufiLegacyMount button[disabled], html[data-ufi-ui="apple"] #ufiLegacyMount .btn[disabled],
+html[data-ufi-ui="apple"] #ufiLegacyMount button[style*="disabled"] { opacity: .4 !important; pointer-events: none !important; }
+html[data-ufi-ui="apple"] #ufiLegacyMount button[data-ua-tone="primary"] { background: var(--ua-accent-soft) !important; color: var(--ua-accent) !important; }
+html[data-ufi-ui="apple"] #ufiLegacyMount button[data-ua-tone="primary"]:hover { background: var(--ua-accent-soft-hover) !important; }
+html[data-ufi-ui="apple"] #ufiLegacyMount button[data-ua-tone="danger"] { background: var(--ua-danger-soft) !important; color: var(--ua-danger) !important; }
+html[data-ufi-ui="apple"] #ufiLegacyMount button[data-ua-tone="danger"]:hover { background: var(--ua-danger-soft-hover) !important; }
+html[data-ufi-ui="apple"] #ufiLegacyMount button[data-ua-tone="plain"] { background: var(--ua-fill) !important; }
+/* icon-only buttons keep a square hit area */
+html[data-ufi-ui="apple"] #ufiLegacyMount button:not(:empty):not([data-ua-tone]) { min-width: 32px !important; }
+/* .btn used as a trailing button bar container */
+html[data-ufi-ui="apple"] #ufiLegacyMount div.btn, html[data-ufi-ui="apple"] #ufiLegacyMount div.btn:empty {
+  background: transparent !important; padding: 0 !important; height: auto !important; min-height: 0 !important; line-height: normal !important;
+  text-align: right !important; margin-top: 18px !important; display: flex !important; justify-content: flex-end !important; gap: 8px !important; border-radius: 0 !important;
+  color: inherit !important; font-size: inherit !important; font-weight: inherit !important; box-shadow: none !important; transform: none !important; pointer-events: none !important;
+}
+html[data-ufi-ui="apple"] #ufiLegacyMount div.btn > button { pointer-events: auto !important; }
+html[data-ufi-ui="apple"] #ufiLegacyMount div.btn:hover, html[data-ufi-ui="apple"] #ufiLegacyMount div.btn:active { background: transparent !important; transform: none !important; }
+
+/* ---- inputs ---- */
+html[data-ufi-ui="apple"] #ufiLegacyMount input:not([type=checkbox]):not([type=radio]):not([type=range]):not([type=file]),
+html[data-ufi-ui="apple"] #ufiLegacyMount select,
+html[data-ufi-ui="apple"] #ufiLegacyMount textarea {
+  -webkit-appearance: none !important; appearance: none !important; height: 36px !important; min-height: 36px !important; padding: 0 12px !important; margin: 0 !important;
+  border: 0 !important; border-radius: 10px !important; background: var(--ua-fill) !important; color: var(--ua-text) !important;
+  font-size: 14px !important; font-weight: 400 !important; line-height: 36px !important; box-shadow: none !important; outline: none !important; width: 100% !important; max-width: 100% !important;
+  transition: box-shadow .15s ease !important;
+}
+html[data-ufi-ui="apple"] #ufiLegacyMount textarea { height: auto !important; min-height: 88px !important; padding: 10px 12px !important; line-height: 1.5 !important; resize: vertical !important; }
+html[data-ufi-ui="apple"] #ufiLegacyMount select {
+  background-image: url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='12' height='8' viewBox='0 0 12 8'><path d='M1 1.5 6 6.5 11 1.5' fill='none' stroke='%238E8E93' stroke-width='1.8' stroke-linecap='round' stroke-linejoin='round'/></svg>") !important;
+  background-repeat: no-repeat !important; background-position: right 12px center !important; background-size: 12px 8px !important; padding-right: 32px !important;
+}
+html[data-ufi-ui="apple"] #ufiLegacyMount select option { background: var(--ua-card) !important; color: var(--ua-text) !important; }
+html[data-ufi-ui="apple"] #ufiLegacyMount input:focus, html[data-ufi-ui="apple"] #ufiLegacyMount select:focus, html[data-ufi-ui="apple"] #ufiLegacyMount textarea:focus {
+  box-shadow: 0 0 0 3px var(--ua-accent-ring) !important; background: var(--ua-card) !important;
+}
+html[data-ufi-ui="apple"] #ufiLegacyMount input::placeholder, html[data-ufi-ui="apple"] #ufiLegacyMount textarea::placeholder { color: var(--ua-tertiary) !important; }
+html[data-ufi-ui="apple"] #ufiLegacyMount input[type="checkbox"], html[data-ufi-ui="apple"] #ufiLegacyMount input[type="radio"] { accent-color: var(--ua-accent) !important; width: 18px !important; height: 18px !important; }
+html[data-ufi-ui="apple"] #ufiLegacyMount input[type="range"] { accent-color: var(--ua-accent) !important; height: 28px !important; padding: 0 !important; background: transparent !important; }
+
+/* ---- surfaces: flat, no dashed borders, no glow ---- */
+html[data-ufi-ui="apple"] #ufiLegacyMount ul, html[data-ufi-ui="apple"] #ufiLegacyMount ol { list-style: none !important; margin: 0 !important; padding: 0 !important; background: transparent !important; }
+html[data-ufi-ui="apple"] #ufiLegacyMount .deviceList,
+html[data-ufi-ui="apple"] #ufiLegacyMount .content,
+html[data-ufi-ui="apple"] #ufiLegacyMount .collapse,
+html[data-ufi-ui="apple"] #ufiLegacyMount .collapse_box,
+html[data-ufi-ui="apple"] #ufiLegacyMount .dash-border-round,
+html[data-ufi-ui="apple"] #ufiLegacyMount form,
+html[data-ufi-ui="apple"] #ufiLegacyMount .action {
+  background: transparent !important; border: 0 !important; padding: 0 !important; margin: 0 !important; max-height: none !important; overflow: visible !important; border-radius: 0 !important;
+  max-width: 100% !important; width: 100% !important;
+}
+html[data-ufi-ui="apple"] #ufiLegacyMount .collapse_box { padding: 0 !important; }
+html[data-ufi-ui="apple"] #ufiLegacyMount .action { display: flex !important; flex-wrap: nowrap !important; gap: 8px !important; align-items: center !important; margin: 10px 0 !important; width: 100% !important; max-width: 100% !important; }
+html[data-ufi-ui="apple"] #ufiLegacyMount #smsList .content, html[data-ufi-ui="apple"] #ufiLegacyMount #smsList ul { min-height: 0 !important; height: auto !important; }
+html[data-ufi-ui="apple"] #ufiLegacyMount #loading, html[data-ufi-ui="apple"] #ufiLegacyMount .loading, html[data-ufi-ui="apple"] #ufiLegacyMount #smsList .loading {
+  font-family: inherit !important; font-size: 14px !important; font-weight: 500 !important; color: var(--ua-tertiary) !important; text-align: center !important; padding: 28px 0 !important; margin: 0 !important; line-height: 1.4 !important; letter-spacing: .01em !important;
+}
+html[data-ufi-ui="apple"] #ufiLegacyMount .item > span { white-space: nowrap !important; }
+html[data-ufi-ui="apple"] #ufiLegacyMount [style*="color:yellow"], html[data-ufi-ui="apple"] #ufiLegacyMount [style*="color: yellow"], html[data-ufi-ui="apple"] #ufiLegacyMount [style*="color:#ffff00"], html[data-ufi-ui="apple"] #ufiLegacyMount [style*="color:#FF0"], html[data-ufi-ui="apple"] #ufiLegacyMount i[style*="yellow"] {
+  color: var(--ua-warning) !important; font-style: normal !important;
+}
+html[data-ufi-ui="apple"] #ufiLegacyMount [style*="color:red"], html[data-ufi-ui="apple"] #ufiLegacyMount [style*="color: red"], html[data-ufi-ui="apple"] #ufiLegacyMount [style*="color:#f00"], html[data-ufi-ui="apple"] #ufiLegacyMount [style*="color:#ff0000"] { color: var(--ua-danger) !important; }
+html[data-ufi-ui="apple"] #ufiLegacyMount [style*="color:green"], html[data-ufi-ui="apple"] #ufiLegacyMount [style*="color: green"], html[data-ufi-ui="apple"] #ufiLegacyMount [style*="color:#0f0"], html[data-ufi-ui="apple"] #ufiLegacyMount [style*="color:#00ff00"] { color: var(--ua-success) !important; }
+html[data-ufi-ui="apple"] #ufiLegacyMount .title { word-break: break-word !important; white-space: normal !important; }
+/* full-viewport placeholders inside legacy dialogs (SMS list loading state) */
+html[data-ufi-ui="apple"] #ufiLegacyMount [style*="height:100vh"], html[data-ufi-ui="apple"] #ufiLegacyMount [style*="height: 100vh"] {
+  height: auto !important; min-height: 0 !important; padding: 28px 0 !important; margin: 0 !important; font-size: 14px !important; font-weight: 500 !important; color: var(--ua-tertiary) !important; line-height: 1.4 !important; text-align: center !important;
+}
+html[data-ufi-ui="apple"] #ufiLegacyMount h1, html[data-ufi-ui="apple"] #ufiLegacyMount h2, html[data-ufi-ui="apple"] #ufiLegacyMount h3 { font-family: inherit !important; font-weight: 600 !important; letter-spacing: -.01em !important; margin: 0 0 10px !important; color: var(--ua-text) !important; }
+html[data-ufi-ui="apple"] #ufiLegacyMount h1 { font-size: 17px !important; } html[data-ufi-ui="apple"] #ufiLegacyMount h2 { font-size: 15px !important; } html[data-ufi-ui="apple"] #ufiLegacyMount h3 { font-size: 14px !important; }
+html[data-ufi-ui="apple"] #ufiLegacyMount .action input, html[data-ufi-ui="apple"] #ufiLegacyMount .action select { flex: 1 1 auto !important; width: auto !important; min-width: 0 !important; }
+html[data-ufi-ui="apple"] #ufiLegacyMount .action button { flex: 0 0 auto !important; }
+html[data-ufi-ui="apple"] #ufiLegacyMount .action span { color: var(--ua-secondary) !important; font-size: 13px !important; white-space: nowrap !important; }
+
+/* list rows */
+html[data-ufi-ui="apple"] #ufiLegacyMount li {
+  background: var(--ua-card) !important; border: 0 !important; border-radius: 14px !important; padding: 12px 14px !important; margin: 0 0 8px !important;
+  box-shadow: inset 0 0 0 1px var(--ua-card-ring) !important; overflow: hidden !important; width: auto !important; color: var(--ua-text) !important;
+}
+html[data-ufi-ui="apple"] #ufiLegacyMount li:empty { display: none !important; }
+html[data-ufi-ui="apple"] #ufiLegacyMount li > div, html[data-ufi-ui="apple"] #ufiLegacyMount li > p { display: flex !important; flex-wrap: wrap !important; align-items: center !important; gap: 6px 12px !important; margin: 0 !important; }
+html[data-ufi-ui="apple"] #ufiLegacyMount li p, html[data-ufi-ui="apple"] #ufiLegacyMount li div p { margin: 0 !important; font-size: 13.5px !important; line-height: 1.4 !important; }
+html[data-ufi-ui="apple"] #ufiLegacyMount li p[style*="bold"], html[data-ufi-ui="apple"] #ufiLegacyMount li b, html[data-ufi-ui="apple"] #ufiLegacyMount li strong { font-size: 14px !important; font-weight: 600 !important; }
+html[data-ufi-ui="apple"] #ufiLegacyMount li .btn, html[data-ufi-ui="apple"] #ufiLegacyMount li button { height: 28px !important; min-height: 28px !important; line-height: 28px !important; padding: 0 11px !important; font-size: 12.5px !important; border-radius: 8px !important; margin-left: auto !important; }
+html[data-ufi-ui="apple"] #ufiLegacyMount li .btn + .btn, html[data-ufi-ui="apple"] #ufiLegacyMount li button + button { margin-left: 0 !important; }
+html[data-ufi-ui="apple"] #ufiLegacyMount li i[onclick], html[data-ufi-ui="apple"] #ufiLegacyMount li [onclick] { color: var(--ua-accent) !important; cursor: pointer !important; }
+/* empty-state rows */
+html[data-ufi-ui="apple"] #ufiLegacyMount li:only-child:not(:has(*)):not(:empty),
+html[data-ufi-ui="apple"] #ufiLegacyMount p:only-child { color: var(--ua-tertiary) !important; }
+
+/* form items */
+html[data-ufi-ui="apple"] #ufiLegacyMount .item {
+  background: var(--ua-card) !important; border: 0 !important; border-radius: 14px !important; padding: 12px 14px !important; margin: 0 0 8px !important;
+  box-shadow: inset 0 0 0 1px var(--ua-card-ring) !important; display: flex !important; flex-wrap: wrap !important; align-items: center !important; gap: 8px 12px !important;
+  color: var(--ua-text) !important; font-size: 13.5px !important; overflow: hidden !important;
+}
+html[data-ufi-ui="apple"] #ufiLegacyMount .item > span:first-child, html[data-ufi-ui="apple"] #ufiLegacyMount .item > p:first-child { color: var(--ua-text) !important; font-weight: 500 !important; }
+html[data-ufi-ui="apple"] #ufiLegacyMount .item input, html[data-ufi-ui="apple"] #ufiLegacyMount .item select { flex: 1 1 140px !important; width: auto !important; min-width: 0 !important; }
+html[data-ufi-ui="apple"] #ufiLegacyMount .item .btn, html[data-ufi-ui="apple"] #ufiLegacyMount .item button { margin-left: auto !important; }
+html[data-ufi-ui="apple"] #ufiLegacyMount .item .dash-border-round { flex: 1 1 100% !important; }
+
+/* tabs → segmented control */
+html[data-ufi-ui="apple"] #ufiLegacyMount .tabs { display: inline-flex !important; width: auto !important; max-width: 100% !important; gap: 2px !important; padding: 3px !important; flex-wrap: nowrap !important; background: var(--ua-fill) !important; border-radius: 10px !important; margin: 0 0 14px !important; border: 0 !important; }
+html[data-ufi-ui="apple"] #ufiLegacyMount .tabs .tab-btn, html[data-ufi-ui="apple"] #ufiLegacyMount .tab-btn {
+  flex: 0 0 auto !important; width: auto !important; height: 28px !important; min-height: 28px !important; line-height: 28px !important; padding: 0 14px !important; border-radius: 8px !important; background: transparent !important;
+  color: var(--ua-secondary) !important; font-size: 13px !important; font-weight: 600 !important; border: 0 !important; box-shadow: none !important;
+}
+html[data-ufi-ui="apple"] #ufiLegacyMount .tabs .tab-btn.active, html[data-ufi-ui="apple"] #ufiLegacyMount .tab-btn.active {
+  background: var(--ua-card) !important; color: var(--ua-text) !important; box-shadow: 0 1px 3px rgba(0,0,0,.12) !important;
+}
+
+/* speed test, progress, misc */
+html[data-ufi-ui="apple"] #ufiLegacyMount .speedtest { background: transparent !important; border: 0 !important; padding: 0 !important; }
+html[data-ufi-ui="apple"] #ufiLegacyMount progress { accent-color: var(--ua-accent) !important; }
+html[data-ufi-ui="apple"] #ufiLegacyMount hr { border: 0 !important; border-top: 1px solid var(--ua-separator) !important; margin: 16px 0 !important; }
+html[data-ufi-ui="apple"] #ufiLegacyMount a { color: var(--ua-accent) !important; }
+html[data-ufi-ui="apple"] #ufiLegacyMount img { border-radius: 10px !important; }
+html[data-ufi-ui="apple"] #ufiLegacyMount canvas { border-radius: 12px !important; }
+
+/* spin / loader text in dialogs */
+html[data-ufi-ui="apple"] #ufiLegacyMount .loading, html[data-ufi-ui="apple"] #ufiLegacyMount #loading {
+  color: var(--ua-tertiary) !important; font-size: 13px !important; font-weight: 500 !important; letter-spacing: .01em !important; text-align: center !important; padding: 28px 0 !important;
+}
+
+/* dark-mode text contrast for legacy spans that hard-code a colour */
+html[data-ufi-ui="apple"][data-ufi-theme="dark"] #ufiLegacyMount [style*="color:#fff"], html[data-ufi-ui="apple"][data-ufi-theme="dark"] #ufiLegacyMount [style*="color: #fff"], html[data-ufi-ui="apple"][data-ufi-theme="dark"] #ufiLegacyMount [style*="color:white"] { color: var(--ua-text) !important; }
+html[data-ufi-ui="apple"][data-ufi-theme="dark"] #ufiLegacyMount [style*="color:#000"], html[data-ufi-ui="apple"][data-ufi-theme="dark"] #ufiLegacyMount [style*="color: #000"] { color: var(--ua-text) !important; }
+html[data-ufi-ui="apple"]:not([data-ufi-theme="dark"]) #ufiLegacyMount [style*="color:#000"], html[data-ufi-ui="apple"]:not([data-ufi-theme="dark"]) #ufiLegacyMount [style*="color: #000"] { color: var(--ua-text) !important; }
+html[data-ufi-ui="apple"]:not([data-ufi-theme="dark"]) #ufiLegacyMount [style*="color:#fff"], html[data-ufi-ui="apple"]:not([data-ufi-theme="dark"]) #ufiLegacyMount [style*="color: #fff"], html[data-ufi-ui="apple"]:not([data-ufi-theme="dark"]) #ufiLegacyMount [style*="color:white"] { color: var(--ua-text) !important; }
+
+/* motion preference */
+@media (prefers-reduced-motion: reduce) {
+  html[data-ufi-ui="apple"] #ufiLegacyMount button { transition: none !important; }
+  html[data-ufi-ui="apple"] #ufiLegacyMount button:active { transform: none !important; }
+}

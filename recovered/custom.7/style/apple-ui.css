@@ -867,7 +867,8 @@
 /* ---- Legacy panels rendered as routed pages ---- */
 .ua-legacy-slot { display: block; width: 100%; min-height: 160px; }
 .ua-legacy-slot:not(:has(slot))::before { content: ""; display: block; height: 1px; }
-.ua-desktop-content.ua-legacy-page { max-width: 1100px; }
+.ua-desktop-content.ua-legacy-page { max-width: 960px; }
+.ua-desktop-content.ua-legacy-page .ua-route-content { padding-top: 4px; }
 .ua-desktop-content.ua-legacy-page .ua-legacy-slot { margin-top: 4px; }
 
 /* ---- Toggle pages (data connect / roam) ---- */

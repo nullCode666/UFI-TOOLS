@@ -284,7 +284,7 @@
           </div>
         </section>
       </div>
-      <footer class="d-footnote"><span><i></i>${S.liveSync} · ${S.brand} 4.1.6-custom.8</span><span data-bind="footerModel">${S.brand}</span></footer>
+      <footer class="d-footnote"><span><i></i>${S.liveSync} · ${S.brand} 4.1.6-custom.9</span><span data-bind="footerModel">${S.brand}</span></footer>
     </main>`
 
   shadow.innerHTML = `<link rel="stylesheet" href="/style/apple-ui.css">${ICONS}<div class="ua-mobile">${homeTemplate}</div><div class="ua-desktop">${desktopTemplate}</div>`
@@ -416,7 +416,7 @@
     const model = d.nickname || d.model || 'UFI'
     setText('model', String(model))
     document.querySelectorAll('.a-login-device-name').forEach(el => { el.textContent = String(model) })
-    setText('footerModel', `${model} · ${d.cr_version || '4.1.6-custom.8'}`)
+    setText('footerModel', `${model} · ${d.cr_version || '4.1.6-custom.9'}`)
     const clients = n(d.wifi_access_sta_num)
     setText('clientsText', clients === null ? S.sampleNote : (lang === 'zh' ? `随身 Wi‑Fi · ${clients} 台设备在线` : `Portable Wi-Fi · ${clients} client${clients === 1 ? '' : 's'} online`))
     setText('desktopSubtitle', lang === 'zh' ? '实时掌握网络与设备状态' : 'Live network and device status')
@@ -790,7 +790,7 @@
           <div class="ua-section-label">${S.appearance}</div><div class="ua-list">
           <div class="ua-row" style="cursor:default">${`<span class="ua-row-icon tone-blue">${ico(getThemePref() === 'dark' ? 'moon' : 'sun')}</span>`}<span class="ua-row-copy"><strong>${S.theme}</strong><small>${S.themeDesc}</small></span></div>
           <div class="ua-theme-options"><button class="ua-theme-option" type="button" data-theme-choice="auto">${S.themeAuto}</button><button class="ua-theme-option" type="button" data-theme-choice="light">${S.themeLight}</button><button class="ua-theme-option" type="button" data-theme-choice="dark">${S.themeDark}</button></div>
-          </div><p class="ua-note">${S.brand} 4.1.6-custom.8 · Apple-style UI</p>`
+          </div><p class="ua-note">${S.brand} 4.1.6-custom.9 · Apple-style UI</p>`
       })
       applyTheme()
       return
@@ -975,12 +975,52 @@
     el.classList.add('ua-embedded')
     el.style.opacity = '1'
     el.style.display = 'block'
+    refineLegacyNode(el)
     pendingLegacy = null
+  }
+  // Re-shape the adopted legacy dialog in place so it reads as a page section
+  // rather than a centered modal: drop the duplicate title and close button,
+  // tag group headers, and classify buttons by intent for tone mapping.
+  const DANGER_WORDS = ['拉黑', '删除', '移除', '断开', '清空', '重启', '关机', '重置', 'black', 'delete', 'remove', 'disconnect', 'clear', 'reboot', 'shutdown', 'reset']
+  const PRIMARY_WORDS = ['刷新', '连接', '保存', '添加', '发送', '应用', '确定', '执行', '提交', '开启', 'refresh', 'connect', 'save', 'add', 'send', 'apply', 'ok', 'run', 'submit']
+  function refineLegacyNode(root) {
+    const restore = []
+    const hide = el => { if (!el) return; restore.push([el, el.style.cssText]); el.style.setProperty('display', 'none', 'important') }
+    // 1. the page shell already shows the dialog's title: hide the dialog's own first .title
+    const dialogRoot = root.classList.contains('modal') ? root : root.querySelector(':scope > .modal')
+    const firstTitle = dialogRoot && dialogRoot.firstElementChild
+    if (firstTitle && firstTitle.classList.contains('title')) hide(firstTitle)
+    // 2. close buttons: the page has a back arrow; anything that closes this dialog is redundant
+    root.querySelectorAll('button').forEach(btn => {
+      const oc = btn.getAttribute('onclick') || ''
+      const t = (btn.textContent || '').trim()
+      if (/close/i.test(oc) || /^(关闭|close|取消)$/i.test(t)) hide(btn)
+    })
+    // 3. group headers: a <p> that directly precedes a <ul>/<li>/<div class=list-ish>
+    root.querySelectorAll('p, span.title').forEach(p => {
+      const txt = (p.textContent || '').trim()
+      if (!txt || txt.length > 24 || p.querySelector('button, input, select')) return
+      const next = p.nextElementSibling
+      if (next && /^(UL|LI|DIV|FORM|TABLE)$/.test(next.tagName)) p.setAttribute('data-ua-group', '')
+    })
+    // 4. button tone by intent
+    root.querySelectorAll('button, .btn').forEach(btn => {
+      if (btn.tagName !== 'BUTTON' && !btn.querySelector('button') && !/btn/.test(btn.className)) return
+      if (btn.tagName !== 'BUTTON') return
+      const t = (btn.textContent || '').trim().toLowerCase()
+      const oc = (btn.getAttribute('onclick') || '').toLowerCase()
+      const tone = DANGER_WORDS.some(w => t.includes(w) || oc.includes(w)) ? 'danger'
+        : PRIMARY_WORDS.some(w => t.includes(w) || oc.includes(w)) ? 'primary' : 'plain'
+      btn.setAttribute('data-ua-tone', tone)
+    })
+    root.__uaRestore = restore
   }
   function unmountLegacy() {
     if (savedLegacy) {
       const { el, parent, next } = savedLegacy
       el.classList.remove('ua-embedded')
+      if (el.__uaRestore) { el.__uaRestore.forEach(([node, css]) => { node.style.cssText = css }); delete el.__uaRestore }
+      el.querySelectorAll('[data-ua-group],[data-ua-tone]').forEach(n => { n.removeAttribute('data-ua-group'); n.removeAttribute('data-ua-tone') })
       if (typeof nativeCloseModal === 'function') nativeCloseModal.call(window, '#' + el.id, 0)
       el.style.opacity = '0'
       el.style.display = 'none'
@@ -1023,11 +1063,11 @@
     const back = route === 'proxy' ? `<button class="ua-back" type="button" data-action="back" aria-label="${S.back}">${ico('chevron')}</button>` : ''
     const legacyBack = LEGACY_PAGES[route] ? `<button class="ua-back" type="button" data-action="back" aria-label="${S.back}">${ico('chevron')}</button>` : ''
     const b = back || legacyBack
-    return `<div class="ua-route-scroll"><header class="ua-page-header${b ? ' has-back' : ''}">${b}<div><span class="brand-kicker">${S.brand}</span><h1 tabindex="-1">${esc(meta.title)}</h1><p>${esc(meta.subtitle)}</p></div></header><div class="ua-route-content">${meta.content}</div><p class="ua-note">${S.brand} 4.1.6-custom.8</p></div>`
+    return `<div class="ua-route-scroll"><header class="ua-page-header${b ? ' has-back' : ''}">${b}<div><span class="brand-kicker">${S.brand}</span><h1 tabindex="-1">${esc(meta.title)}</h1><p>${esc(meta.subtitle)}</p></div></header><div class="ua-route-content">${meta.content}</div><p class="ua-note">${S.brand} 4.1.6-custom.9</p></div>`
   }
   function desktopPageShell(meta, route) {
     const action = route === 'proxy' ? '' : `<button class="d-proxy-btn" type="button" data-route="proxy">${ico('globe')}<span>${S.proxy}</span></button>`
-    return `<header class="d-head"><div><h1 tabindex="-1">${esc(meta.title)}</h1><p>${S.brand} · ${esc(meta.subtitle)}</p></div><div class="d-actions"><span class="d-sync"><i></i>${S.onlineNow}</span>${action}</div></header><div class="ua-route-content ua-desktop-content ${meta.desktopClass}">${meta.content}</div><footer class="d-footnote"><span><i></i>${S.liveSync} · ${S.brand} 4.1.6-custom.8</span><span data-bind="footerModel">${S.brand}</span></footer>`
+    return `<header class="d-head"><div><h1 tabindex="-1">${esc(meta.title)}</h1><p>${S.brand} · ${esc(meta.subtitle)}</p></div><div class="d-actions"><span class="d-sync"><i></i>${S.onlineNow}</span>${action}</div></header><div class="ua-route-content ua-desktop-content ${meta.desktopClass}">${meta.content}</div><footer class="d-footnote"><span><i></i>${S.liveSync} · ${S.brand} 4.1.6-custom.9</span><span data-bind="footerModel">${S.brand}</span></footer>`
   }
 
   function renderRoute(route = parseRoute(), options = {}) {

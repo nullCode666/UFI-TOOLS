@@ -297,7 +297,7 @@
       <footer class="d-footnote"><span><i></i>${S.liveSync} · ${S.brand} <span data-bind="appVer"></span></span><span data-bind="footerModel">${S.brand}</span></footer>
     </main>`
 
-  shadow.innerHTML = `<link rel="stylesheet" href="/style/apple-ui.css">${ICONS}<div class="ua-mobile">${homeTemplate}</div><div class="ua-desktop">${desktopTemplate}</div>`
+  shadow.innerHTML = `<link rel="stylesheet" href="/style/apple-ui.css"><link rel="stylesheet" href="/style/legacy-sheet.css">${ICONS}<div class="ua-mobile">${homeTemplate}</div><div class="ua-desktop">${desktopTemplate}</div>`
   shadow.appendChild(portal)
   // Stable destinations render as pages. Only short, contextual tasks use a
   // dialog (for example the login sheet owned by the legacy compatibility layer).
@@ -1358,8 +1358,10 @@
     }
     if (currentRoute !== route) previousRoute = currentRoute
     currentRoute = route
+    // second-level routes light up the tab of the section they belong to
+    const tabRoute = ROUTE_PARENT[route] || (LEGACY_PAGES[route] && LEGACY_PAGES[route].danger ? 'settings' : route)
     $$('.tab').forEach(tab => {
-      const active = tab.dataset.tab === route
+      const active = tab.dataset.tab === tabRoute
       tab.classList.toggle('active', active)
       if (active) tab.setAttribute('aria-current', 'page'); else tab.removeAttribute('aria-current')
     })

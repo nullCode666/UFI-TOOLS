@@ -28,6 +28,33 @@ if (!fs.existsSync(outputDir)) {
     fs.mkdirSync(outputDir, { recursive: true });
 }
 
+// ---------------------------------------------------------------------------
+// Legacy re-skin: one source, two targets.
+//   public/style/legacy-rules.src.css uses `:scope` for "the container being re-skinned".
+//   → assets/style/legacy-page.css   :scope = html[data-ufi-ui="apple"] #ufiLegacyMount   (light DOM page)
+//   → assets/style/legacy-sheet.css  :scope = .ua-legacy-sheet                             (shadow sheet)
+// ---------------------------------------------------------------------------
+function compileLegacyRules() {
+    const src = path.join(inputDir, 'style', 'legacy-rules.src.css');
+    if (!fs.existsSync(src)) return;
+    const css = fs.readFileSync(src, 'utf8');
+    const expand = (scopeSel, darkSel, lightSel) => css
+        .replace(/:scope\[data-theme=dark\]/g, darkSel)
+        .replace(/:scope:not\(\[data-theme=dark\]\)/g, lightSel)
+        .replace(/:scope/g, scopeSel);
+    const banner = '/* generated from public/style/legacy-rules.src.css — do not edit */\n';
+    fs.writeFileSync(path.join(outputDir, 'style', 'legacy-page.css'), banner + expand(
+        'html[data-ufi-ui="apple"] #ufiLegacyMount',
+        'html[data-ufi-ui="apple"][data-ufi-theme="dark"] #ufiLegacyMount',
+        'html[data-ufi-ui="apple"]:not([data-ufi-theme="dark"]) #ufiLegacyMount'));
+    fs.writeFileSync(path.join(outputDir, 'style', 'legacy-sheet.css'), banner + expand(
+        '.ua-legacy-sheet',
+        ':host([data-theme="dark"]) .ua-legacy-sheet',
+        ':host(:not([data-theme="dark"])) .ua-legacy-sheet'));
+    console.log('✔️ Compiled legacy-rules.src.css → legacy-page.css + legacy-sheet.css');
+}
+compileLegacyRules();
+
 function copyOrObfuscateFile(entryPath, outPath) {
     const sourceCode = fs.readFileSync(entryPath, 'utf8');
     if (isDebug) {
@@ -53,6 +80,7 @@ function processDirectory(dir, outDir) {
             fs.mkdirSync(outPath, { recursive: true });
             processDirectory(entryPath, outPath);
         } else if (stat.isFile()) {
+            if (entry.endsWith('.src.css')) return; // compiled by compileLegacyRules()
             if (entry.endsWith('.js') && obfuscateJsFiles.includes(entry)) {
                 copyOrObfuscateFile(entryPath, outPath);
             } else {

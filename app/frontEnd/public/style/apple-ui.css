@@ -973,3 +973,9 @@
 .quick-state { position: absolute; top: 10px; right: 10px; width: 8px; height: 8px; border-radius: 50%; background: var(--fill-strong); transition: background-color .2s ease; }
 .quick-toggle[aria-checked="true"] .quick-state { background: var(--green); box-shadow: 0 0 0 3px var(--green-soft); }
 .quick-toggle[aria-checked="true"] .quick-icon { box-shadow: 0 0 0 2px var(--green-soft); }
+
+/* ---- Overview vitals are tappable (detail sheets) ---- */
+.health-item, .d-vital { -webkit-appearance: none; appearance: none; background: transparent; border: 0; margin: 0; padding: inherit; font: inherit; color: inherit; text-align: inherit; cursor: pointer; border-radius: 12px; transition: background-color .15s ease; }
+.health-item:hover, .d-vital:hover { background: var(--fill); }
+.health-item:focus-visible, .d-vital:focus-visible { outline: none; box-shadow: 0 0 0 3px var(--accent-ring, rgba(10,132,255,.35)); }
+.ua-switch-list { margin-bottom: 16px; }

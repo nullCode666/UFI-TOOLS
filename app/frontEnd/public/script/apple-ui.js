@@ -53,6 +53,7 @@
     loginLogout: '登录 / 退出', loginLogoutDesc: '管理当前浏览器会话', changeToken: '更改 UFI 口令',
     changeTokenDesc: '修改 UFI-TOOLS 自身的登录口令', changePwd: '更改设备管理密码', changePwdDesc: '同步修改原厂后台密码',
     accountGuest: '未登录', accountOnline: '已登录', accountExpired: '登录已失效', needLogin: '请先登录后再使用此功能',
+    bandSub: '锁频段 / 锁小区，免重启即时生效', vitalTemp: 'CPU 温度详情', vitalMem: '内存详情',
     toggleOn: '开启', toggleOff: '关闭', stateOn: '已开启', stateOff: '已关闭', legacyHint: '功能面板来自兼容层，关闭即返回概览',
     confirmTitle: '请确认', confirmCancel: '取消', confirmGo: '确认', toggleConfirmOn: '开启「{t}」？', toggleConfirmOff: '关闭「{t}」？',
     rebootBody: '重启过程中 Wi-Fi 会断开约 1 分钟，已连接的设备需要重新接入。', rebootGo: '立即重启',
@@ -104,6 +105,7 @@
     loginLogout: 'Sign in / Sign out', loginLogoutDesc: 'Manage this browser session', changeToken: 'Change UFI token',
     changeTokenDesc: 'Change the UFI-TOOLS application token', changePwd: 'Change admin password', changePwdDesc: 'Update the stock backend password too',
     accountGuest: 'Not signed in', accountOnline: 'Signed in', accountExpired: 'Session expired', needLogin: 'Sign in to use this feature',
+    bandSub: 'Lock band / cell, applies without a restart', vitalTemp: 'CPU temperature', vitalMem: 'Memory detail',
     toggleOn: 'Turn On', toggleOff: 'Turn Off', stateOn: 'On', stateOff: 'Off', legacyHint: 'This panel comes from the compatibility layer; closing it returns to the overview',
     confirmTitle: 'Confirm', confirmCancel: 'Cancel', confirmGo: 'Confirm', toggleConfirmOn: 'Turn on “{t}”?', toggleConfirmOff: 'Turn off “{t}”?',
     rebootBody: 'Wi-Fi drops for about a minute while the device restarts; connected clients need to rejoin.', rebootGo: 'Restart now',
@@ -201,7 +203,7 @@
           <div class="section-head"><h2>${S.quick}</h2><button class="text-action" type="button" data-action="settings">${S.edit}</button></div>
           <div class="quick-card card">
             <button class="quick-item" type="button" data-action="data"><span class="quick-icon tone-blue">${ico('data')}</span><span>${S.flowMgmt}</span></button>
-            <button class="quick-item quick-toggle" type="button" data-switch="cellular" role="switch" aria-checked="false"><span class="quick-icon tone-orange">${ico('antenna')}</span><span>${S.bands}</span><i class="quick-state" aria-hidden="true"></i></button>
+            <button class="quick-item quick-toggle" type="button" data-route="band" data-switch-state="cellular"><span class="quick-icon tone-orange">${ico('antenna')}</span><span>${S.bands}</span><i class="quick-state" aria-hidden="true"></i></button>
             <button class="quick-item" type="button" data-route="sms"><span class="quick-icon tone-green">${ico('message')}</span><span>${S.sms}</span></button>
             <button class="quick-item" type="button" data-route="at"><span class="quick-icon tone-purple">${ico('terminal')}</span><span>${S.at}</span></button>
           </div>
@@ -210,8 +212,8 @@
           <div class="section-head"><h2>${S.health}</h2><span class="updated" data-version-label><i></i>${S.justNow}</span></div>
           <div class="health-card card">
             <div class="health-item"><span>${S.cpu}</span><strong><span data-bind="cpuValue">--</span><small>%</small></strong></div>
-            <div class="health-item"><span>${S.memory}</span><strong><span data-bind="memValue">--</span><small>%</small></strong></div>
-            <div class="health-item"><span>${S.temp}</span><strong><span data-bind="tempValue">--</span><small>°C</small></strong></div>
+            <button class="health-item" type="button" data-action="vital-mem"><span>${S.memory}</span><strong><span data-bind="memValue">--</span><small>%</small></strong></button>
+            <button class="health-item" type="button" data-action="vital-temp"><span>${S.temp}</span><strong><span data-bind="tempValue">--</span><small>°C</small></strong></button>
           </div>
         </section>
         <section class="ua-plugin-slot" aria-label="${S.pluginsExt}"><slot name="ua-plugins-m"></slot></section>
@@ -273,7 +275,7 @@
           <div class="d-card-title"><h2>${S.quick}</h2><button class="text-action" type="button" data-action="settings">${S.edit}</button></div>
           <div class="d-quick-grid">
             <button class="d-quick-item" type="button" data-action="data"><span class="quick-icon tone-blue">${ico('data')}</span><span>${S.flowMgmt}</span></button>
-            <button class="d-quick-item quick-toggle" type="button" data-switch="cellular" role="switch" aria-checked="false"><span class="quick-icon tone-orange">${ico('antenna')}</span><span>${S.bands}</span><i class="quick-state" aria-hidden="true"></i></button>
+            <button class="d-quick-item quick-toggle" type="button" data-route="band" data-switch-state="cellular"><span class="quick-icon tone-orange">${ico('antenna')}</span><span>${S.bands}</span><i class="quick-state" aria-hidden="true"></i></button>
             <button class="d-quick-item" type="button" data-route="sms"><span class="quick-icon tone-green">${ico('message')}</span><span>${S.sms}</span></button>
             <button class="d-quick-item" type="button" data-route="at"><span class="quick-icon tone-purple">${ico('terminal')}</span><span>${S.at}</span></button>
             <button class="d-quick-item" type="button" data-route="speed"><span class="quick-icon tone-blue">${ico('speed')}</span><span>${S.speed}</span></button>
@@ -287,8 +289,8 @@
           <div class="d-health-summary"><span class="d-health-check">${ico('check')}</span><div><strong>${S.runningWell}</strong><span>${S.runningDesc}</span></div></div>
           <div class="d-health-grid">
             <div class="d-vital"><span>${ico('chip')}${S.cpu}</span><strong><span data-bind="cpuValue">--</span><small>%</small></strong></div>
-            <div class="d-vital"><span>${ico('data')}${S.memory}</span><strong><span data-bind="memValue">--</span><small>%</small></strong></div>
-            <div class="d-vital"><span>${ico('thermo')}${S.temp}</span><strong><span data-bind="tempValue">--</span><small>°C</small></strong></div>
+            <button class="d-vital" type="button" data-action="vital-mem"><span>${ico('data')}${S.memory}</span><strong><span data-bind="memValue">--</span><small>%</small></strong></button>
+            <button class="d-vital" type="button" data-action="vital-temp"><span>${ico('thermo')}${S.temp}</span><strong><span data-bind="tempValue">--</span><small>°C</small></strong></button>
             <div class="d-vital"><span>${ico('clock')}${S.uptime}</span><strong><span data-bind="upValue">--</span><small data-bind="upUnit"></small></strong></div>
           </div>
         </section>
@@ -740,6 +742,10 @@
     changePwd:     { btn: 'CHANGEPWD',        modal: '#changePassModal',    icon: 'lock',    title: () => S.changePwd,     sub: () => S.changePwdDesc },
     smsForward:    { btn: 'smsForward',       modal: '#smsForwardModal',    icon: 'message', title: () => S.smsForward,    sub: () => S.smsForwardDesc },
     // plugin system: two stacked dialogs, now two pages
+    history:       { btn: 'DataUsageHistory', modal: '#DataUsageHistoryModal', icon: 'chart', title: () => S.history,      sub: () => S.historyDesc },
+    lanSpeed:      { btn: 'SpeedTestBtn',      modal: '#speedTestModal',     icon: 'speed',   title: () => S.lanSpeed,      sub: () => S.lanSpeedDesc },
+    // a page block (not a dialog): the always-on band / cell lock panels of the legacy grid
+    band:          { block: '.band-lock-container, .freq-lock-container', icon: 'antenna', title: () => S.bands, sub: () => S.bandSub, toggleRow: 'cellular' },
     plugins:       { btn: 'PLUGIN_SETTING',   modal: '#PluginModal',        icon: 'data',    title: () => S.manager,        sub: () => S.managerDesc },
     store:         { btn: 'plugin_store_btn', modal: '#plugin_store',       icon: 'grid',    title: () => S.store,          sub: () => S.storeDesc, tools: [{ route: 'plugins', label: () => S.manager }] },
     // destructive: page + confirmation sheet, never fire on click
@@ -748,7 +754,7 @@
   }
   const LEGACY_KEYS = Object.keys(LEGACY_PAGES)
   const legacyTarget = id => {
-    const key = LEGACY_KEYS.find(k => LEGACY_PAGES[k].btn === id)
+    const key = LEGACY_KEYS.find(k => LEGACY_PAGES[k].btn === id || (LEGACY_PAGES[k].toggleRow === id && LEGACY_PAGES[k].block))
     if (!key) return `data-route=""` // unknown ids are not wired anywhere; keeps row() a plain link
     // single-state features stay on the list as a switch; nothing to navigate to
     return LEGACY_PAGES[key].toggle ? `data-switch="${key}"` : `data-route="${key}"`
@@ -980,10 +986,13 @@
     return `<div class="ua-toggle-wrap"><article class="ua-panel ua-toggle-card ua-danger-card"><span class="ua-row-icon tone-red ua-toggle-glyph">${ico(page.icon)}</span><div class="ua-toggle-copy"><span class="ua-overline">${esc(page.sub())}</span><p class="ua-danger-body">${esc(isShutdown ? S.shutdownBody : S.rebootBody)}</p><small class="ua-danger-hint">${S.dangerHint}</small></div><button class="ua-primary ua-toggle-btn ua-danger-btn" type="button" data-action="legacy-danger">${esc(isShutdown ? S.shutdownGo : S.rebootGo)}</button></article></div>`
   }
   function legacyPageContent(withSlot, page) {
+    const switchRow = page && page.toggleRow && LEGACY_PAGES[page.toggleRow]
+      ? `<div class="ua-list ua-switch-list">${row(`data-switch="${page.toggleRow}"`, LEGACY_PAGES[page.toggleRow].icon, 'orange', LEGACY_PAGES[page.toggleRow].title(), LEGACY_PAGES[page.toggleRow].sub())}</div>`
+      : ''
     const tools = page && page.tools && page.tools.length
       ? `<div class="ua-page-tools">${page.tools.map(t => `<button type="button" class="ua-secondary ua-page-tool" data-route="${t.route}">${ico('chevron')}<span>${esc(t.label())}</span></button>`).join('')}</div>`
       : ''
-    return `${tools}<div class="ua-legacy-slot">${withSlot ? '<slot name="ua-legacy"></slot>' : ''}</div>`
+    return `${switchRow}${tools}<div class="ua-legacy-slot">${withSlot ? '<slot name="ua-legacy"></slot>' : ''}</div>`
   }
 
   function syncSwitches() {
@@ -996,6 +1005,7 @@
         const sw = el.classList.contains('switch') ? el : el.querySelector('.switch')
         if (sw) sw.setAttribute('aria-checked', on ? 'true' : 'false')
       })
+      $$(`[data-switch-state="${key}"]`).forEach(el => el.setAttribute('aria-checked', on ? 'true' : 'false'))
     })
   }
   function flipSwitch(key, invoker) {
@@ -1073,7 +1083,7 @@
     const el = document.querySelector(sel)
     if (!el) return false
     // a dialog that is already adopted as a routed page must not be lifted again
-    if (legacyMount.contains(el) || (savedLegacy && savedLegacy.el === el)) return false
+    if (legacyMount.contains(el) || (savedLegacy && savedLegacy.els.some(e => e.el === el))) return false
     // dialogs the shell hides on purpose (first-visit donation overlay) stay hidden
     if (el.id === 'payModal' || el.closest('#payModal')) return false
     const host = el.classList.contains('mask') ? el : null
@@ -1185,8 +1195,9 @@
 
   function adoptLegacyNode(page, el) {
     if (!el || legacyMount.contains(el)) return
-    if (savedLegacy && savedLegacy.el !== el) unmountLegacy()
-    savedLegacy = { el, parent: el.parentElement, next: el.nextElementSibling }
+    if (savedLegacy && !savedLegacy.els.some(e => e.el === el)) unmountLegacy()
+    if (!savedLegacy) savedLegacy = { els: [], page }
+    savedLegacy.els.push({ el, parent: el.parentElement, next: el.nextElementSibling })
     legacyMount.appendChild(el)
     el.classList.add('ua-embedded')
     el.style.opacity = '1'
@@ -1237,14 +1248,14 @@
   }
   function unmountLegacy() {
     if (savedLegacy) {
-      const { el, parent, next } = savedLegacy
-      el.classList.remove('ua-embedded')
-      if (el.__uaRestore) { el.__uaRestore.forEach(([node, css]) => { node.style.cssText = css }); delete el.__uaRestore }
-      el.querySelectorAll('[data-ua-group],[data-ua-tone],[data-ua-titlebar]').forEach(n => { n.removeAttribute('data-ua-group'); n.removeAttribute('data-ua-tone'); n.removeAttribute('data-ua-titlebar') })
-      if (typeof nativeCloseModal === 'function') nativeCloseModal.call(window, '#' + el.id, 0)
-      el.style.opacity = '0'
-      el.style.display = 'none'
-      if (parent && parent.isConnected) parent.insertBefore(el, next && next.parentNode === parent ? next : null)
+      savedLegacy.els.forEach(({ el, parent, next }) => {
+        el.classList.remove('ua-embedded')
+        if (el.__uaRestore) { el.__uaRestore.forEach(([node, css]) => { node.style.cssText = css }); delete el.__uaRestore }
+        el.querySelectorAll('[data-ua-group],[data-ua-tone],[data-ua-titlebar]').forEach(n => { n.removeAttribute('data-ua-group'); n.removeAttribute('data-ua-tone'); n.removeAttribute('data-ua-titlebar') })
+        if (el.id && typeof nativeCloseModal === 'function' && el.matches('.mask, .modal')) nativeCloseModal.call(window, '#' + el.id, 0)
+        else { el.style.opacity = ''; el.style.display = '' }
+        if (parent && parent.isConnected) parent.insertBefore(el, next && next.parentNode === parent ? next : null)
+      })
       savedLegacy = null
     }
     pendingLegacy = null
@@ -1260,6 +1271,10 @@
     // destructive actions never fire from navigation: the page shows the
     // consequence, the user confirms, and only then does the legacy button click.
     if (page.danger) return
+    if (page.block) {
+      document.querySelectorAll(page.block).forEach(el => adoptLegacyNode(page, el))
+      return
+    }
     const btn = old(page.btn)
     pendingLegacy = page
     if (btn) btn.click()
@@ -1307,7 +1322,7 @@
     return r
   }
   window.closeModal = function (sel, ...rest) {
-    if (savedLegacy && (!sel || sel === '#' + savedLegacy.el.id)) {
+    if (savedLegacy && (!sel || savedLegacy.els.some(e => '#' + e.el.id === sel))) {
       // The page owns this dialog now. Legacy flows "close" it before opening a
       // sibling (APN view/edit, plugin editor) and expect it to still be there
       // afterwards, so a close is a no-op; leaving the page is hash-driven.
@@ -1323,7 +1338,7 @@
     advance: 'settings', tasks: 'settings', speed: 'settings', usb: 'settings',
     reboot: 'settings', scheduleReboot: 'settings', ota: 'settings', bgTheme: 'settings',
     changeToken: 'settings', changePwd: 'settings', plugins: 'settings', at: 'settings',
-    clients: 'device', data: 'flow'
+    clients: 'device', data: 'flow', history: 'flow', lanSpeed: 'flow'
   }
   const routeLabel = key => {
     if (key === 'settings') return S.settings
@@ -1433,6 +1448,8 @@
     if (action === 'device') return navigate('device')
     if (action === 'settings') return navigate('settings')
     if (action === 'back') return navigate(previousRoute && previousRoute !== currentRoute ? previousRoute : 'overview')
+    if (action === 'vital-temp') { if (requireLogin()) window.showModal('#cpuTempInfoModal'); return }
+    if (action === 'vital-mem') { if (requireLogin()) window.showModal('#memInfoModal'); return }
     if (action === 'legacy-danger') {
       const page = LEGACY_PAGES[currentRoute]; if (!page || !page.danger) return
       const btn = old(page.btn); if (!btn) return

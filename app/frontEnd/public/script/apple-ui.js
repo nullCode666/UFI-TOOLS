@@ -53,7 +53,7 @@
     loginLogout: '登录 / 退出', loginLogoutDesc: '管理当前浏览器会话', changeToken: '更改 UFI 口令',
     changeTokenDesc: '修改 UFI-TOOLS 自身的登录口令', changePwd: '更改设备管理密码', changePwdDesc: '同步修改原厂后台密码',
     accountGuest: '未登录', accountOnline: '已登录', accountExpired: '登录已失效', needLogin: '请先登录后再使用此功能',
-    bandSub: '锁频段 / 锁小区，免重启即时生效', devMenu: '开发者菜单', devMenuDesc: 'TTYD / ADB 端口、iptables 放行、开机自动应用', terminal: '终端', terminalDesc: '浏览器里的 Shell（ttyd · 端口 1146）', terminalOff: '终端服务未运行。到「高级功能」里开启 TTYD 端口后再来。', vitalTemp: 'CPU 温度详情', vitalMem: '内存详情',
+    bandSub: '锁频段 / 锁小区，免重启即时生效', monitor: '设备监控', monitorDesc: 'CPU / 核心 / 内存 / 温度 / 网速实时曲线', refreshRate: '刷新频率', about: '关于', aboutDesc: 'UFI-TOOLS', donate: '打赏作者', source: '源码', stopRefresh: '停止', devMenu: '开发者菜单', devMenuDesc: 'TTYD / ADB 端口、iptables 放行、开机自动应用', terminal: '终端', terminalDesc: '浏览器里的 Shell（ttyd · 端口 1146）', terminalOff: '终端服务未运行。到「高级功能」里开启 TTYD 端口后再来。', vitalTemp: 'CPU 温度详情', vitalMem: '内存详情',
     toggleOn: '开启', toggleOff: '关闭', stateOn: '已开启', stateOff: '已关闭', legacyHint: '功能面板来自兼容层，关闭即返回概览',
     confirmTitle: '请确认', confirmCancel: '取消', confirmGo: '确认', toggleConfirmOn: '开启「{t}」？', toggleConfirmOff: '关闭「{t}」？',
     rebootBody: '重启过程中 Wi-Fi 会断开约 1 分钟，已连接的设备需要重新接入。', rebootGo: '立即重启',
@@ -105,7 +105,7 @@
     loginLogout: 'Sign in / Sign out', loginLogoutDesc: 'Manage this browser session', changeToken: 'Change UFI token',
     changeTokenDesc: 'Change the UFI-TOOLS application token', changePwd: 'Change admin password', changePwdDesc: 'Update the stock backend password too',
     accountGuest: 'Not signed in', accountOnline: 'Signed in', accountExpired: 'Session expired', needLogin: 'Sign in to use this feature',
-    bandSub: 'Lock band / cell, applies without a restart', devMenu: 'Developer menu', devMenuDesc: 'TTYD / ADB ports, iptables rules, apply on boot', terminal: 'Terminal', terminalDesc: 'Shell in the browser (ttyd · port 1146)', terminalOff: 'The terminal service is not running. Enable the TTYD port under Advanced, then come back.', vitalTemp: 'CPU temperature', vitalMem: 'Memory detail',
+    bandSub: 'Lock band / cell, applies without a restart', monitor: 'Device monitor', monitorDesc: 'Live CPU / core / memory / temperature / throughput charts', refreshRate: 'Refresh rate', about: 'About', aboutDesc: 'UFI-TOOLS', donate: 'Donate', source: 'Source', stopRefresh: 'Stop', devMenu: 'Developer menu', devMenuDesc: 'TTYD / ADB ports, iptables rules, apply on boot', terminal: 'Terminal', terminalDesc: 'Shell in the browser (ttyd · port 1146)', terminalOff: 'The terminal service is not running. Enable the TTYD port under Advanced, then come back.', vitalTemp: 'CPU temperature', vitalMem: 'Memory detail',
     toggleOn: 'Turn On', toggleOff: 'Turn Off', stateOn: 'On', stateOff: 'Off', legacyHint: 'This panel comes from the compatibility layer; closing it returns to the overview',
     confirmTitle: 'Confirm', confirmCancel: 'Cancel', confirmGo: 'Confirm', toggleConfirmOn: 'Turn on “{t}”?', toggleConfirmOff: 'Turn off “{t}”?',
     rebootBody: 'Wi-Fi drops for about a minute while the device restarts; connected clients need to rejoin.', rebootGo: 'Restart now',
@@ -241,6 +241,7 @@
       <div class="d-section-label">${S.deviceControl}</div>
       <nav class="d-nav">
         <button class="d-nav-item" type="button" data-route="clients" title="${S.clients}" aria-label="${S.clients}">${ico('device')}<span>${S.clients}</span></button>
+        <button class="d-nav-item" type="button" data-route="monitor" title="${S.monitor}" aria-label="${S.monitor}">${ico('chart')}<span>${S.monitor}</span></button>
         <button class="d-nav-item" type="button" data-route="terminal" title="${S.terminal}" aria-label="${S.terminal}">${ico('terminal')}<span>${S.terminal}</span></button>
         <button class="d-nav-item" type="button" data-route="at" title="${S.at}" aria-label="${S.at}">${ico('terminal')}<span>${S.at}</span></button>
         <button class="d-nav-item" type="button" data-route="tasks" title="${S.tasks}" aria-label="${S.tasks}">${ico('clock')}<span>${S.tasks}</span></button>
@@ -749,6 +750,8 @@
     band:          { block: '.band-lock-container, .freq-lock-container', icon: 'antenna', title: () => S.bands, sub: () => S.bandSub, toggleRow: 'cellular' },
     // the ttyd web shell: a legacy page block that main.js fills once the service is up
     terminal:      { block: '#TTYD', icon: 'terminal', title: () => S.terminal, sub: () => S.terminalDesc, emptyText: () => S.terminalOff },
+    // the six live charts (CPU / per-core / memory / temperature / throughput) live in this always-on panel
+    monitor:       { block: '.devices-mon', icon: 'chart', title: () => S.monitor, sub: () => S.monitorDesc },
     // the developer menu (ttyd / adb tcp port, iptables) has no standalone legacy button; open its dialog directly
     devMenu:       { modal: '#TTYDModal', icon: 'sliders', title: () => S.devMenu, sub: () => S.devMenuDesc },
     plugins:       { btn: 'PLUGIN_SETTING',   modal: '#PluginModal',        icon: 'data',    title: () => S.manager,        sub: () => S.managerDesc },
@@ -817,6 +820,7 @@
           </div>
           <div class="ua-section-label">${S.automation}</div><div class="ua-list">
           ${row('data-route="terminal"', 'terminal', 'purple', S.terminal, S.terminalDesc)}
+          ${row('data-route="monitor"', 'chart', 'blue', S.monitor, S.monitorDesc)}
           ${row(legacyTarget('AT'), 'terminal', 'purple', S.at, S.atDesc)}
           ${row(legacyTarget('ADVANCE'), 'shield', 'orange', S.advanced, S.advancedDesc)}
           ${row(legacyTarget('ScheduledTaskManagement'), 'clock', 'blue', S.scheduled, S.scheduledDesc)}
@@ -883,6 +887,14 @@
         ${row('data-route="store"', 'grid', 'purple', S.pluginStore, S.storeDesc, '<span class="ua-plugin-badge">Store</span>')}
         ${row('data-route="plugins"', 'data', 'blue', S.installedPlugins, S.managerDesc)}
       </div></section>
+        <section class="ua-group"><div class="ua-section-label">${S.refreshRate}</div><div class="ua-list">
+          <div class="ua-row ua-row-switch"><span class="ua-row-icon tone-green">${ico('refresh')}</span><span class="ua-row-copy"><strong>${S.refreshRate}</strong><small data-bind="refreshLabel">${S.autoRefresh}</small></span><button type="button" class="ua-secondary ua-row-button" data-action="refresh-rate">${S.edit}</button></div>
+        </div></section>
+        <section class="ua-group"><div class="ua-section-label">${S.about}</div><div class="ua-list">
+          ${row('data-action="donate"', 'spark', 'orange', S.donate, '@MiniKano')}
+          <a class="ua-row" href="https://github.com/kanoqwq/UFI-TOOLS" target="_blank" rel="noopener"><span class="ua-row-icon tone-blue">${ico('external')}</span><span class="ua-row-copy"><strong>${S.source}</strong><small>GitHub · kanoqwq/UFI-TOOLS</small></span>${ico('chevron')}</a>
+          <div class="ua-row ua-row-static"><span class="ua-row-icon tone-purple">${ico('info')}</span><span class="ua-row-copy"><strong>${S.aboutDesc}</strong><small><span data-bind="appVer"></span> · ${S.brand}</small></span></div>
+        </div></section>
       <section class="ua-group"><div class="ua-section-label">${S.networkGroup}</div><div class="ua-list">
         ${row(legacyTarget('CECULLAR'), 'antenna', 'blue', S.signal)}
         ${row(legacyTarget('WIFIManagement'), 'signal', 'orange', S.wifi)}
@@ -1081,6 +1093,44 @@
     }, { once: true })
   }
 
+  // Refresh-rate chooser: the legacy grid's 0.1s…stop buttons, lifted into a sheet.
+  function openRefreshSheet() {
+    const first = document.querySelector('.status-container [data-i18n="stop_refresh"], .status-container [data-i18n^="refresh_"]')
+    if (!first) return
+    const bar = first.parentElement
+    const current = typeof REFRESH_TIME !== 'undefined' ? Number(REFRESH_TIME) : Number(localStorage.getItem('refreshRate')) || 1000
+    portal.replaceChildren()
+    const overlay = document.createElement('div')
+    overlay.className = 'ua-overlay'; overlay.dataset.uaOverlay = 'true'
+    overlay.innerHTML = `<div class="scrim" data-ua-close></div>
+      <section class="sheet ua-refresh-sheet" role="dialog" aria-modal="true" aria-label="${esc(S.refreshRate)}">
+        <div class="grabber"></div>
+        <header class="sheet-head"><div class="sheet-title-group"><span class="sheet-glyph tone-bg-green">${ico('refresh')}</span><div><h2>${esc(S.refreshRate)}</h2><p>${esc(S.autoRefresh)} · ${current >= 1000 ? `${Number((current / 1000).toFixed(2))} s` : `${current} ms`}</p></div></div><button class="close-circle" type="button" data-ua-close aria-label="${S.close}">${ico('x')}</button></header>
+        <div class="ua-refresh-grid"></div>
+      </section>`
+    overlay.addEventListener('click', e => { if (e.target.closest('[data-ua-close]')) closeSheets() })
+    portal.appendChild(overlay)
+    const grid = overlay.querySelector('.ua-refresh-grid')
+    const saved = { parent: bar.parentElement, next: bar.nextElementSibling }
+    grid.appendChild(bar)
+    bar.classList.add('ua-refresh-bar')
+    bar.querySelectorAll('button').forEach(b => {
+      const ms = refreshButtonMs(b)
+      b.classList.toggle('is-current', ms === current)
+      b.addEventListener('click', () => setTimeout(closeSheets, 150), { once: true })
+    })
+    const put = () => { bar.classList.remove('ua-refresh-bar'); if (saved.parent && saved.parent.isConnected) saved.parent.insertBefore(bar, saved.next && saved.next.parentNode === saved.parent ? saved.next : null); updateData() }
+    overlay.addEventListener('ua-close', put, { once: true })
+    manageSheetFocus(overlay, null, null)
+  }
+  function refreshButtonMs(btn) {
+    const k = btn.dataset.i18n || ''
+    if (k === 'stop_refresh') return 0
+    const m = k.match(/^refresh_(?:(\d+)_(\d+)s|(\d+)s)$/)
+    if (!m) return NaN
+    return m[3] ? Number(m[3]) * 1000 : Number(`${m[1]}.${m[2]}`) * 1000
+  }
+
   // ---- Secondary legacy dialogs (edit plugin, add task, APN edit…) as Apple sheets ----
   // These are short, contextual tasks: HIG says sheet, not page. The dialog's
   // inner .modal is lifted into the shadow sheet; its .mask stays behind, hidden.
@@ -1091,7 +1141,7 @@
     // a dialog that is already adopted as a routed page must not be lifted again
     if (legacyMount.contains(el) || (savedLegacy && savedLegacy.els.some(e => e.el === el))) return false
     // dialogs the shell hides on purpose (first-visit donation overlay) stay hidden
-    if (el.id === 'payModal' || el.closest('#payModal')) return false
+    if (el.id === 'payModal' && !portal.dataset.allowPay) return false
     const host = el.classList.contains('mask') ? el : null
     const inner = host ? el.querySelector(':scope > .modal') : el
     if (!inner) return false
@@ -1472,6 +1522,8 @@
     if (action === 'device') return navigate('device')
     if (action === 'settings') return navigate('settings')
     if (action === 'back') return navigate(previousRoute && previousRoute !== currentRoute ? previousRoute : 'overview')
+    if (action === 'refresh-rate') return openRefreshSheet()
+    if (action === 'donate') { portal.dataset.allowPay = '1'; try { openLegacySheet('#payModal') } finally { delete portal.dataset.allowPay }; return }
     if (action === 'vital-temp') { if (requireLogin()) window.showModal('#cpuTempInfoModal'); return }
     if (action === 'vital-mem') { if (requireLogin()) window.showModal('#memInfoModal'); return }
     if (action === 'legacy-danger') {

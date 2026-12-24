@@ -1,9 +1,46 @@
 # 🧰 UFI-TOOLS
 
-> **本 fork（`nullCode666/UFI-TOOLS`，`http-server-version` 分支）当前为 `4.1.6-custom.18`**：
+> **本 fork（`nullCode666/UFI-TOOLS`，`http-server-version` 分支）当前为 `4.1.6-custom.20`**：
 > Web UI 已重做为 Apple 风格外壳（全部功能页面化、弹窗 sheet 化、操作前确认），
 > 后端未动。改动说明见 [CUSTOMIZATION.md](CUSTOMIZATION.md)，页面截图见 [docs/preview/](docs/preview/)，
 > 交互审查见 [docs/audit-report.json](docs/audit-report.json)。
+>
+> ## 安装
+>
+> ### 1. 构建
+> ```bash
+> cd app/frontEnd && npm ci && npm run build      # Web UI → app/src/main/assets（幂等，无混淆）
+> cd ../.. && ./gradlew assembleDebug --console=plain
+> # 产物：app/build/outputs/apk/debug/app-debug.apk
+> ```
+> 版本号只改 `app/build.gradle.kts` 的 `versionName`，页脚从 `/api/version_info` 自动读取。
+>
+> ### 2. 装到设备（三选一）
+>
+> **A · USB adb** — 设备 USB 模式切到「文件传输」，打开 USB 调试
+> ```bash
+> adb install -r app/build/outputs/apk/debug/app-debug.apk
+> ```
+>
+> **B · 局域网（不需要 USB）** — Mac 和 F50 同一 Wi-Fi，设备上已开过「高级功能」
+> ```bash
+> tools/install-lan.sh            # 默认 192.168.0.1；脚本会让设备自己 curl 下载 + pm install
+> ```
+> 原理：`POST /api/root_shell` 让设备以 root 执行 `curl` + `pm install -r`，不依赖 adb。安装中 App 会重启，连接断一下是正常的。
+>
+> **C · Web UI** — 打开 http://192.168.0.1:2333 → 设置 → 软件更新，走 OTA（同样需要高级功能）。
+>
+> ### 3. 签名注意
+> 设备上原版 `custom.7` 的签名（`49787e9f…`）与本仓库 debug key（`c7357c6e…`）不同。
+> 从原版换到本仓库构建**第一次必须卸载重装**（会丢 `kano_ZTE_store` 偏好：口令 / 网关 IP / token，以及 `files/` 下的 root socket）；
+> 装完到「设置 → 高级功能」重新开启一次即可重建 root 助手。之后 `custom.8+` 之间可直接覆盖安装。
+>
+> ### 4. 装完
+> - 访问 **http://192.168.0.1:2333**（手机同一 Wi-Fi 打开自动切移动端布局）
+> - 登录口令默认 `admin`，建议在「设置 → 更改设备管理密码」改掉，弱口令提示随之消失
+> - 终端（ttyd）在 http://192.168.0.1:1146，Web UI 的「终端」页嵌的就是它
+>
+> ---
 >
 > **待办**（按优先级）：
 > 1. `main.js` / `requests.js` 只有混淆产物，后端交互层不可维护（`.2+` 源码从未发布）

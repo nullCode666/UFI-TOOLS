@@ -1,4 +1,4 @@
-# UFI-TOOLS 定制版 `4.1.6-custom.18`
+# UFI-TOOLS 定制版 `4.1.6-custom.20`
 
 本 fork 在 `kanoqwq/UFI-TOOLS`（`http-server-version` 分支，`4.1.6`）之上重做了 Web UI：Apple 风格外壳、全部功能页面化、弹窗 Apple 化、操作前确认。Kotlin 后端、Root 脚本、原厂接口路径、`/data/clash` 设备脚本均未改动；包名 `com.minikano.f50_sms`、端口 2333 不变。
 
@@ -9,7 +9,7 @@
 | `4.1.6` | upstream | 原版 |
 | `custom.1` | 本仓库 `9449b88` | 登录会话 / 轮询重构，内置 mihomo 控制 |
 | `custom.2 ~ .7` | **源码缺失** | 在另一台机器上完成；仅能从 F50 的 APK 反向提取（`docs/archive/custom.7-original/`） |
-| `custom.8 ~ .18` | 本仓库 | 见下文。`.8` 起仓库即源码树 |
+| `custom.8 ~ .20` | 本仓库 | 见下文。`.8` 起仓库即源码树 |
 
 `main.js` / `requests.js` 自 `.2` 起只有混淆产物。它们以混淆形态存放在 `app/frontEnd/public/script/`，`build.js` 不再二次混淆。
 

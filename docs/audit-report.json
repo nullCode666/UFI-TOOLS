@@ -9,7 +9,7 @@
     "cat": "keyboard",
     "name": "Tab reaches interactive elements",
     "ok": true,
-    "note": "BUTTON[route=overview] → BUTTON[route=flow] → BUTTON[route=proxy] → BUTTON[route=device] → BUTTON[route=store] → BUTTON[route=sms] → BUTTON[route=clients] → BUTTON[route=at] → BUTTON[route=tasks] → BUTTON[route=settings] → BUTTON[action=proxy] → BUTTON[action=settings] → BUTTON[action=data] → BUTTON"
+    "note": "BUTTON[route=overview] → BUTTON[route=flow] → BUTTON[route=proxy] → BUTTON[route=device] → BUTTON[route=store] → BUTTON[route=sms] → BUTTON[route=clients] → BUTTON[route=monitor] → BUTTON[route=terminal] → BUTTON[route=at] → BUTTON[route=tasks] → BUTTON[route=settings] → BUTTON[action=proxy] → BUTTON[action=settings]"
   },
   {
     "cat": "keyboard",
@@ -147,7 +147,7 @@
     "cat": "visual",
     "name": "footer version matches build",
     "ok": true,
-    "note": "状态实时同步 · UFI-TOOLS 4.1.6-custom.18F50 · MU300_ZYV1.0.0B13"
+    "note": "状态实时同步 · UFI-TOOLS 4.1.6-custom.20F50 · MU300_ZYV1.0.0B13"
   },
   {
     "cat": "errors",

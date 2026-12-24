@@ -38,7 +38,20 @@ function compileLegacyRules() {
     const src = path.join(inputDir, 'style', 'legacy-rules.src.css');
     if (!fs.existsSync(src)) return;
     const css = fs.readFileSync(src, 'utf8');
-    const expand = (scopeSel, darkSel, lightSel) => css
+    // Every comma-separated selector gets its own prefix. Comments are pulled out first
+    // (they may contain commas) and re-emitted on their own line before the rule they preceded.
+    const comments = []
+    const stripped = css.replace(/\/\*[\s\S]*?\*\//g, m => { comments.push(m.trim()); return '\n\u0000' + (comments.length - 1) + '\u0000\n' })
+    const expanded = stripped.replace(/([^{}]+)\{/g, (m, sel) => {
+        const head = sel.match(/\s*@[\w-]+[^{}]*$/)
+        const body = head ? sel.slice(0, sel.length - head[0].length) : sel
+        const leading = []
+        const parts = body.split(',').map(p => p.replace(/\u0000(\d+)\u0000/g, (_, n) => { leading.push(comments[+n]); return '' }).trim()).filter(Boolean)
+            .map(p => /:scope|^@|^from|^to|^\d+%$/.test(p) ? p : ':scope ' + p)
+        const pre = leading.length ? leading.join('\n') + '\n' : ''
+        return pre + (head ? head[0].replace(/\s+$/, ' ') : '') + parts.join(', ') + ' {'
+    })
+    const expand = (scopeSel, darkSel, lightSel) => expanded
         .replace(/:scope\[data-theme=dark\]/g, darkSel)
         .replace(/:scope:not\(\[data-theme=dark\]\)/g, lightSel)
         .replace(/:scope/g, scopeSel);

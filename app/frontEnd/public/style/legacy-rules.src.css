@@ -177,6 +177,8 @@
 :scope #smsList .content,  #smsList ul {min-height: 0 !important; height: auto !important;}
 :scope #loading,  .loading,  #smsList .loading {font-family: inherit !important; font-size: 14px !important; font-weight: 500 !important; color: var(--ua-tertiary) !important; text-align: center !important; padding: 28px 0 !important; margin: 0 !important; line-height: 1.4 !important; letter-spacing: .01em !important;}
 :scope .item > span {white-space: nowrap !important;}
+/* label spans that sit right before an input/select keep their width (dev-menu "端口：") */
+:scope span:has(+ input), :scope span:has(+ select), :scope label:has(+ input) {white-space: nowrap !important; flex: 0 0 auto !important;}
 :scope [style*="color:yellow"],  [style*="color: yellow"],  [style*="color:#ffff00"],  [style*="color:#FF0"],  i[style*="yellow"] {color: var(--ua-warning) !important; font-style: normal !important;}
 :scope [style*="color:red"],  [style*="color: red"],  [style*="color:#f00"],  [style*="color:#ff0000"] {color: var(--ua-danger) !important;}
 :scope [style*="color:green"],  [style*="color: green"],  [style*="color:#0f0"],  [style*="color:#00ff00"] {color: var(--ua-success) !important;}

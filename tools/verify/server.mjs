@@ -5,7 +5,8 @@ import path from 'node:path';
 
 const ROOT = process.argv[2] || '/tmp/ufi-apk/www2';
 const PORT = Number(process.argv[3] || 8766);
-const API = { host: '127.0.0.1', port: 2333 };
+// API target: device over adb forward (default) or over LAN (API_HOST=192.168.0.1)
+const API = { host: process.env.API_HOST || '127.0.0.1', port: Number(process.env.API_PORT || 2333) };
 const MIME = { '.html': 'text/html; charset=utf-8', '.js': 'application/javascript', '.css': 'text/css', '.json': 'application/json', '.webp': 'image/webp', '.png': 'image/png', '.jpg': 'image/jpeg', '.svg': 'image/svg+xml', '.ico': 'image/x-icon', '.txt': 'text/plain', '.md': 'text/plain', '.woff2': 'font/woff2' };
 
 http.createServer((req, res) => {

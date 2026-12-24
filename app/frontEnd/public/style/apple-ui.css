@@ -987,16 +987,11 @@
 .ua-row-button { flex: none; width: auto !important; height: 32px !important; margin: 0 !important; padding: 0 14px !important; font-size: 13.5px !important; }
 a.ua-row { text-decoration: none; color: var(--text); }
 .ua-row-static { cursor: default; }
-/* refresh-rate sheet: the legacy chooser buttons re-skinned as a grid of pills */
-.ua-refresh-grid { padding-top: 16px; }
-.ua-refresh-bar { display: flex !important; flex-wrap: wrap !important; gap: 8px !important; margin: 0 !important; padding: 0 !important; }
-.ua-refresh-bar button, .ua-refresh-bar .btn {
-  -webkit-appearance: none !important; appearance: none !important; height: 36px !important; min-height: 36px !important; padding: 0 14px !important; margin: 0 !important; border: 0 !important; border-radius: 10px !important;
-  background: var(--fill) !important; color: var(--text) !important; font-size: 13.5px !important; font-weight: 600 !important; line-height: 36px !important; width: auto !important; cursor: pointer; box-shadow: none !important; text-shadow: none !important;
-}
-.ua-refresh-bar button:hover { background: var(--fill-strong) !important; }
-.ua-refresh-bar button.is-current { background: var(--accent-soft) !important; color: var(--blue) !important; box-shadow: inset 0 0 0 1px var(--blue) !important; }
-.ua-refresh-bar button:focus-visible { outline: none; box-shadow: 0 0 0 3px rgba(10,132,255,.35) !important; }
-@media (min-width: 800px) { .ua-overlay .ua-refresh-sheet { width: min(440px, calc(100vw - 48px)); } }
 /* monitor page: legacy chart canvases fill their cards */
 .ua-desktop-content.ua-legacy-page .ua-legacy-slot canvas, .ua-route-scroll .ua-legacy-slot canvas { max-width: 100%; }
+
+/* settings row: inline refresh-rate select */
+.ua-refresh-select { -webkit-appearance: none; appearance: none; flex: none; height: 34px; padding: 0 30px 0 12px; margin: 0; border: 0; border-radius: 10px; background: var(--fill); color: var(--text); font-size: 13.5px; font-weight: 600; outline: none; cursor: pointer;
+  background-image: url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='12' height='8' viewBox='0 0 12 8'><path d='M1 1.5 6 6.5 11 1.5' fill='none' stroke='%238E8E93' stroke-width='1.8' stroke-linecap='round' stroke-linejoin='round'/></svg>"); background-repeat: no-repeat; background-position: right 11px center; background-size: 12px 8px; }
+.ua-refresh-select:focus-visible { box-shadow: 0 0 0 3px rgba(10,132,255,.35); }
+:host([data-theme="dark"]) .ua-refresh-select option { background: #1C1C1E; }

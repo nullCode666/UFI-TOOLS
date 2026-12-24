@@ -422,6 +422,7 @@
 
   function updateData() {
     if (typeof syncSwitches === 'function') try { syncSwitches() } catch (_) {}
+    if (APP_VER) setText('appVer', APP_VER)
     const d = window.UFI_DATA || {}
     if (!dataReady && Object.keys(d).length > 0) {
       dataReady = true
@@ -483,7 +484,7 @@
     setText('storagePct', pct === null ? '--' : `${Math.round(pct)}%`)
     const storageFill = $('[data-bind-storage-fill]')
     if (storageFill) storageFill.style.width = `${pct === null ? 0 : pct}%`
-    const refresh = n(typeof REFRESH_TIME !== 'undefined' ? REFRESH_TIME : null) ?? n(localStorage.getItem('refreshRate')) ?? 1000
+    const refresh = n(currentRefreshMs()) ?? 1000
     setText('refreshLabel', `${S.autoRefresh} · ${refresh >= 1000 ? `${Number((refresh / 1000).toFixed(2))} s` : `${refresh} ms`}`)
   }
 
@@ -873,9 +874,10 @@
   // toggles live on the settings list as switches (and on the overview tile); they have no page
   const ROUTES = ['overview', 'flow', 'device', 'settings', 'proxy', ...LEGACY_KEYS.filter(k => !LEGACY_PAGES[k].toggle)]
   function parseRoute() {
-    const match = String(location.hash || '').match(/^#\/([a-z]+)/i)
-    const route = match ? match[1].toLowerCase() : 'overview'
-    return ROUTES.includes(route) ? route : 'overview'
+    const match = String(location.hash || '').match(/^#\/([A-Za-z]+)/)
+    const raw = match ? match[1] : 'overview'
+    // keys are camelCase (lanSpeed, devMenu, bgTheme); match case-insensitively but return the real key
+    return ROUTES.find(r => r.toLowerCase() === raw.toLowerCase()) || 'overview'
   }
 
   function settingsGroups() {
@@ -888,7 +890,7 @@
         ${row('data-route="plugins"', 'data', 'blue', S.installedPlugins, S.managerDesc)}
       </div></section>
         <section class="ua-group"><div class="ua-section-label">${S.refreshRate}</div><div class="ua-list">
-          <div class="ua-row ua-row-switch"><span class="ua-row-icon tone-green">${ico('refresh')}</span><span class="ua-row-copy"><strong>${S.refreshRate}</strong><small data-bind="refreshLabel">${S.autoRefresh}</small></span><button type="button" class="ua-secondary ua-row-button" data-action="refresh-rate">${S.edit}</button></div>
+          <div class="ua-row ua-row-switch"><span class="ua-row-icon tone-green">${ico('refresh')}</span><span class="ua-row-copy"><strong>${S.refreshRate}</strong><small data-bind="refreshLabel">${S.autoRefresh}</small></span>${refreshSelectHtml()}</div>
         </div></section>
         <section class="ua-group"><div class="ua-section-label">${S.about}</div><div class="ua-list">
           ${row('data-action="donate"', 'spark', 'orange', S.donate, '@MiniKano')}
@@ -1093,42 +1095,31 @@
     }, { once: true })
   }
 
-  // Refresh-rate chooser: the legacy grid's 0.1s…stop buttons, lifted into a sheet.
-  function openRefreshSheet() {
-    const first = document.querySelector('.status-container [data-i18n="stop_refresh"], .status-container [data-i18n^="refresh_"]')
-    if (!first) return
-    const bar = first.parentElement
-    const current = typeof REFRESH_TIME !== 'undefined' ? Number(REFRESH_TIME) : Number(localStorage.getItem('refreshRate')) || 1000
-    portal.replaceChildren()
-    const overlay = document.createElement('div')
-    overlay.className = 'ua-overlay'; overlay.dataset.uaOverlay = 'true'
-    overlay.innerHTML = `<div class="scrim" data-ua-close></div>
-      <section class="sheet ua-refresh-sheet" role="dialog" aria-modal="true" aria-label="${esc(S.refreshRate)}">
-        <div class="grabber"></div>
-        <header class="sheet-head"><div class="sheet-title-group"><span class="sheet-glyph tone-bg-green">${ico('refresh')}</span><div><h2>${esc(S.refreshRate)}</h2><p>${esc(S.autoRefresh)} · ${current >= 1000 ? `${Number((current / 1000).toFixed(2))} s` : `${current} ms`}</p></div></div><button class="close-circle" type="button" data-ua-close aria-label="${S.close}">${ico('x')}</button></header>
-        <div class="ua-refresh-grid"></div>
-      </section>`
-    overlay.addEventListener('click', e => { if (e.target.closest('[data-ua-close]')) closeSheets() })
-    portal.appendChild(overlay)
-    const grid = overlay.querySelector('.ua-refresh-grid')
-    const saved = { parent: bar.parentElement, next: bar.nextElementSibling }
-    grid.appendChild(bar)
-    bar.classList.add('ua-refresh-bar')
-    bar.querySelectorAll('button').forEach(b => {
-      const ms = refreshButtonMs(b)
-      b.classList.toggle('is-current', ms === current)
-      b.addEventListener('click', () => setTimeout(closeSheets, 150), { once: true })
-    })
-    const put = () => { bar.classList.remove('ua-refresh-bar'); if (saved.parent && saved.parent.isConnected) saved.parent.insertBefore(bar, saved.next && saved.next.parentNode === saved.parent ? saved.next : null); updateData() }
-    overlay.addEventListener('ua-close', put, { once: true })
-    manageSheetFocus(overlay, null, null)
+  // Refresh-rate: the legacy control is #refreshRateSelect (onchange=changeRefreshRate). The Apple
+  // settings row renders its own <select> from the same options and forwards to the legacy one so
+  // main.js keeps owning REFRESH_TIME.
+  function refreshOptions() {
+    const sel = document.getElementById('refreshRateSelect')
+    if (!sel) return []
+    return Array.from(sel.options).map(o => ({ value: o.value, label: (o.textContent || '').trim() }))
   }
-  function refreshButtonMs(btn) {
-    const k = btn.dataset.i18n || ''
-    if (k === 'stop_refresh') return 0
-    const m = k.match(/^refresh_(?:(\d+)_(\d+)s|(\d+)s)$/)
-    if (!m) return NaN
-    return m[3] ? Number(m[3]) * 1000 : Number(`${m[1]}.${m[2]}`) * 1000
+  function currentRefreshMs() {
+    if (typeof REFRESH_TIME !== 'undefined' && REFRESH_TIME !== null && REFRESH_TIME !== undefined) return Number(REFRESH_TIME)
+    const sel = document.getElementById('refreshRateSelect')
+    return sel ? Number(sel.value) : Number(localStorage.getItem('refreshRate')) || 1000
+  }
+  function applyRefreshRate(value) {
+    const sel = document.getElementById('refreshRateSelect')
+    if (!sel) return
+    sel.value = String(value)
+    sel.dispatchEvent(new Event('change', { bubbles: true }))
+    updateData()
+  }
+  function refreshSelectHtml() {
+    const opts = refreshOptions()
+    if (!opts.length) return ''
+    const cur = String(currentRefreshMs())
+    return `<select class="ua-select ua-refresh-select" data-refresh-select aria-label="${esc(S.refreshRate)}">${opts.map(o => `<option value="${esc(o.value)}"${o.value === cur ? ' selected' : ''}>${esc(o.label)}</option>`).join('')}</select>`
   }
 
   // ---- Secondary legacy dialogs (edit plugin, add task, APN edit…) as Apple sheets ----
@@ -1244,6 +1235,7 @@
   const routePluginSlot = () => { pluginMount.slot = window.innerWidth >= 800 ? 'ua-plugins-d' : 'ua-plugins-m' }
   routePluginSlot()
 
+  let APP_VER = '' // filled from /api/version_info; re-applied after every render via updateData
   const nativeShowModal = window.showModal
   const nativeCloseModal = window.closeModal
   let pendingLegacy = null
@@ -1522,7 +1514,6 @@
     if (action === 'device') return navigate('device')
     if (action === 'settings') return navigate('settings')
     if (action === 'back') return navigate(previousRoute && previousRoute !== currentRoute ? previousRoute : 'overview')
-    if (action === 'refresh-rate') return openRefreshSheet()
     if (action === 'donate') { portal.dataset.allowPay = '1'; try { openLegacySheet('#payModal') } finally { delete portal.dataset.allowPay }; return }
     if (action === 'vital-temp') { if (requireLogin()) window.showModal('#cpuTempInfoModal'); return }
     if (action === 'vital-mem') { if (requireLogin()) window.showModal('#memInfoModal'); return }
@@ -1557,6 +1548,10 @@
 
 
 
+  shadow.addEventListener('change', event => {
+    const sel = event.target.closest('[data-refresh-select]')
+    if (sel) applyRefreshRate(sel.value)
+  })
   shadow.addEventListener('click', event => {
     const themeBtn = event.target.closest('[data-theme-choice]')
     if (themeBtn) {
@@ -1589,7 +1584,7 @@
   applyTheme()
   updateData()
   // footers show the running backend's version, never a hard-coded string
-  fetch('/api/version_info').then(r => r.json()).then(v => { setText('appVer', v && v.app_ver ? v.app_ver : '') }).catch(() => {})
+  fetch('/api/version_info').then(r => r.json()).then(v => { APP_VER = v && v.app_ver ? v.app_ver : ''; setText('appVer', APP_VER) }).catch(() => {})
   mirrorAuth()
   renderRoute(parseRoute(), { animate: false })
   setInterval(syncSwitches, 2000)

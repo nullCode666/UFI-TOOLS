@@ -1,0 +1,266 @@
+/*
+ * Light-DOM presentation for the Apple-style build.
+ * The new dashboard lives in a shadow root; this file themes the preserved
+ * legacy dialogs and the upgraded login sheet that interacts with main.js.
+ */
+html[data-ufi-ui="apple"] #BG_OVERLAY > .container {
+  --dark-bgi-color: rgba(248, 248, 250, 0.96);
+  --dark-tag-color: rgba(118, 118, 128, 0.12);
+  --dark-btn-color: rgba(0, 122, 255, 0.10);
+  --dark-title-color: #007AFF;
+  --dark-btn-color-active: rgba(0, 122, 255, 0.20);
+  --dark-btn-disabled-color: rgba(118, 118, 128, 0.15);
+  --dark-text-color: #1C1C1E;
+  --dark-card-bg: rgba(118, 118, 128, 0.10);
+  --dark-bg-color-transparent: rgba(242, 242, 247, 0.88);
+  --dark-card-shadow: none;
+  --dark-bg-color: #F2F2F7;
+  font-family: -apple-system, BlinkMacSystemFont, "SF Pro Text", "PingFang SC", "Segoe UI Variable Text", "Segoe UI", "Microsoft YaHei UI", sans-serif;
+}
+html[data-ufi-ui="apple"][data-ufi-theme="dark"] #BG_OVERLAY > .container {
+  --dark-bgi-color: rgba(28, 28, 30, 0.97);
+  --dark-tag-color: rgba(120, 120, 128, 0.24);
+  --dark-btn-color: rgba(10, 132, 255, 0.16);
+  --dark-title-color: #0A84FF;
+  --dark-btn-color-active: rgba(10, 132, 255, 0.28);
+  --dark-btn-disabled-color: rgba(120, 120, 128, 0.24);
+  --dark-text-color: #F5F5F7;
+  --dark-card-bg: rgba(120, 120, 128, 0.22);
+  --dark-bg-color-transparent: rgba(28, 28, 30, 0.9);
+  --dark-bg-color: #000;
+}
+html[data-ufi-ui="apple"] .container > .mask {
+  background: rgba(242, 242, 247, 0.72) !important;
+  -webkit-backdrop-filter: blur(24px) saturate(150%) !important;
+  backdrop-filter: blur(24px) saturate(150%) !important;
+  box-shadow: none !important;
+}
+/* The legacy first-visit donation overlay belongs to the old layout. */
+html[data-ufi-ui="apple"] #payModal { display: none !important; }
+html[data-ufi-ui="apple"][data-ufi-theme="dark"] .container > .mask {
+  background: rgba(0, 0, 0, 0.64) !important;
+}
+html[data-ufi-ui="apple"] .container .modal {
+  border-radius: 28px !important;
+  color: #1C1C1E !important;
+  background: rgba(255, 255, 255, 0.96) !important;
+  box-shadow: 0 24px 70px rgba(0, 0, 0, 0.18), inset 0 0 0 1px rgba(255, 255, 255, 0.7) !important;
+  text-shadow: none !important;
+}
+html[data-ufi-ui="apple"][data-ufi-theme="dark"] .container .modal {
+  color: #F5F5F7 !important;
+  background: rgba(28, 28, 30, 0.97) !important;
+  box-shadow: 0 24px 70px rgba(0, 0, 0, 0.5), inset 0 0 0 1px rgba(255, 255, 255, 0.08) !important;
+}
+html[data-ufi-ui="apple"] .container .modal button,
+html[data-ufi-ui="apple"] .container .modal .btn {
+  border-radius: 10px !important;
+  text-shadow: none !important;
+  box-shadow: none !important;
+  font-weight: 600;
+}
+html[data-ufi-ui="apple"] .container input,
+html[data-ufi-ui="apple"] .container select,
+html[data-ufi-ui="apple"] .container textarea {
+  text-shadow: none !important;
+  box-shadow: none !important;
+}
+
+/* Apple-style login bottom sheet */
+html[data-ufi-ui="apple"] #tokenModal {
+  display: flex;
+  align-items: flex-end;
+  justify-content: center;
+  inset: 0;
+  padding: 0;
+  overflow: hidden auto;
+  overscroll-behavior: contain;
+  background: rgba(16, 18, 24, 0.32);
+  -webkit-backdrop-filter: blur(7px) saturate(.88);
+  backdrop-filter: blur(7px) saturate(.88);
+  box-shadow: none;
+}
+html[data-ufi-ui="apple"][data-ufi-theme="dark"] #tokenModal { background: rgba(0, 0, 0, 0.58); }
+/* Legacy masks are fixed light-DOM children. Once the Apple shell removes
+   the transformed background containing block, pin every legacy dialog to
+   the viewport and keep the document behind an open mask still. */
+html[data-ufi-ui="apple"] #BG_OVERLAY > .container > .mask {
+  inset: 0;
+  overscroll-behavior: contain;
+}
+html[data-ufi-ui="apple"].ufi-modal-open {
+  overflow: hidden !important;
+  overscroll-behavior: none;
+}
+html[data-ufi-ui="apple"].ufi-modal-open body { overscroll-behavior: none; }
+
+.a-login-sheet {
+  position: relative;
+  --l-text: #1C1C1E;
+  --l-secondary: #636366;
+  --l-tertiary: #8E8E93;
+  --l-card: #FFFFFF;
+  --l-fill: rgba(118, 118, 128, 0.12);
+  --l-fill-strong: rgba(118, 118, 128, 0.20);
+  --l-separator: rgba(60, 60, 67, 0.10);
+  --l-blue: #007AFF;
+  --l-blue-soft: rgba(0, 122, 255, 0.10);
+  --l-green: #34C759;
+  --l-ring: rgba(60, 60, 67, 0.045);
+  width: min(100vw, 560px);
+  max-height: calc(100vh - 30px);
+  max-height: calc(100dvh - 30px);
+  overflow-y: auto;
+  box-sizing: border-box;
+  padding: 10px 20px calc(24px + env(safe-area-inset-bottom, 0px));
+  border-radius: 38px 38px 0 0;
+  border-top: 1px solid rgba(255, 255, 255, 0.82);
+  background: #F2F2F7;
+  color: var(--l-text);
+  box-shadow: 0 -14px 48px rgba(0, 0, 0, 0.20);
+  font-family: -apple-system, BlinkMacSystemFont, "SF Pro Text", "PingFang SC", "Segoe UI Variable Text", "Segoe UI", "Microsoft YaHei UI", sans-serif;
+  font-weight: 400;
+  line-height: 1.4;
+  text-align: left;
+  text-shadow: none;
+  letter-spacing: normal;
+  word-break: normal;
+  animation: a-sheet-up 0.3s cubic-bezier(.22, .8, .3, 1) both;
+}
+html[data-ufi-ui="apple"][data-ufi-theme="dark"] .a-login-sheet {
+  --l-text: #F5F5F7;
+  --l-secondary: #A1A1A6;
+  --l-tertiary: #85858B;
+  --l-card: #1C1C1E;
+  --l-fill: rgba(120, 120, 128, 0.24);
+  --l-fill-strong: rgba(120, 120, 128, 0.36);
+  --l-separator: rgba(255, 255, 255, 0.09);
+  --l-blue: #0A84FF;
+  --l-blue-soft: rgba(10, 132, 255, 0.17);
+  --l-green: #30D158;
+  --l-ring: rgba(255, 255, 255, 0.065);
+  background: #111113;
+  border-top-color: rgba(255, 255, 255, 0.10);
+}
+@keyframes a-sheet-up { from { transform: translateY(36px); opacity: .6; } to { transform: translateY(0); opacity: 1; } }
+.a-login-sheet *, .a-login-sheet *::before, .a-login-sheet *::after { box-sizing: border-box; }
+.a-login-sheet svg { display: block; fill: none; stroke: currentColor; stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round; pointer-events: none; }
+.a-login-sheet .a-grabber { width: 36px; height: 5px; border-radius: 3px; background: var(--l-fill-strong); margin: 0 auto 14px; }
+.a-login-sheet button.a-login-close {
+  position: absolute; top: 24px; right: 20px; width: 34px !important; height: 34px !important; padding: 0 !important; margin: 0;
+  border: 0 !important; border-radius: 50% !important; background: var(--l-fill) !important; color: var(--l-secondary) !important;
+  display: inline-flex; align-items: center; justify-content: center; cursor: pointer; box-shadow: none !important; backdrop-filter: none !important;
+}
+.a-login-sheet button.a-login-close svg { width: 16px; height: 16px; stroke-width: 2.3; }
+.a-login-head { text-align: center; padding-top: 3px; }
+.a-login-app-icon {
+  width: 68px; height: 68px; margin: 0 auto 12px; border-radius: 18px; color: #fff;
+  display: flex; align-items: center; justify-content: center;
+  background: linear-gradient(150deg, #2492FF 0%, #007AFF 48%, #0062D6 100%);
+  box-shadow: 0 10px 24px rgba(0, 122, 255, 0.28), inset 0 1px 0 rgba(255, 255, 255, 0.28);
+}
+.a-login-app-icon svg { width: 38px; height: 38px; stroke-width: 2; }
+.a-login-head h2 { margin: 0; font-size: 25px; line-height: 31px; font-weight: 730; letter-spacing: -0.03em; color: var(--l-text); }
+.a-login-head p { margin: 5px 0 0; font-size: 14px; line-height: 20px; color: var(--l-secondary); font-weight: 450; }
+.a-login-form { margin: 0; padding: 0; display: block; }
+.a-login-card {
+  display: block; margin-top: 19px; padding: 13px 15px 14px; border-radius: 24px;
+  background: var(--l-card); color: var(--l-text);
+  box-shadow: 0 1px 2px rgba(0, 0, 0, 0.035), 0 12px 30px rgba(0, 0, 0, 0.045), inset 0 0 0 1px var(--l-ring);
+}
+html[data-ufi-ui="apple"][data-ufi-theme="dark"] .a-login-card { box-shadow: inset 0 0 0 1px var(--l-ring); }
+.a-field-label { display: block; padding-left: 3px; margin: 0 0 8px; font-size: 12px; line-height: 16px; font-weight: 620; color: var(--l-secondary); letter-spacing: 0.02em; }
+.a-field-label.a-field-gap { margin-top: 11px; }
+.a-login-sheet .a-input-shell {
+  display: flex; align-items: center; gap: 9px; height: 50px; padding: 0 10px 0 14px; border-radius: 15px;
+  background: var(--l-fill); border: 1.5px solid transparent;
+}
+.a-input-shell > svg { width: 19px; height: 19px; color: var(--l-tertiary); stroke-width: 1.9; flex: none; }
+.a-login-sheet .a-input-shell input {
+  flex: 1; min-width: 0; width: 100%; height: 100%; margin: 0; padding: 0 !important; border: 0 !important; outline: 0 !important;
+  background: transparent !important; color: var(--l-text) !important; box-shadow: none !important; text-shadow: none !important;
+  -webkit-backdrop-filter: none !important; backdrop-filter: none !important; border-radius: 0 !important;
+  font-size: 16px; font-weight: 500; letter-spacing: 0.04em;
+}
+.a-login-sheet .a-input-shell input::placeholder { color: var(--l-tertiary) !important; opacity: 1 !important; font-weight: 450; letter-spacing: 0; }
+.a-login-sheet .a-input-shell:focus-within { border-color: var(--l-blue); background: var(--l-card); box-shadow: 0 0 0 3px rgba(0, 122, 255, 0.12); }
+.a-login-sheet button.a-eye {
+  width: 32px !important; height: 32px !important; padding: 0 !important; margin: 0; flex: none; border: 0 !important; border-radius: 50% !important;
+  background: transparent !important; color: var(--l-blue); box-shadow: none !important; backdrop-filter: none !important; -webkit-backdrop-filter: none !important;
+  display: inline-flex; align-items: center; justify-content: center; cursor: pointer;
+}
+.a-login-sheet button.a-eye svg { width: 21px; height: 21px; }
+.a-login-notes { display: flex; flex-direction: column; gap: 3px; margin: 9px 3px 0; color: var(--l-secondary); font-size: 11.5px; line-height: 16px; font-weight: 450; }
+.a-login-notes span { display: block; }
+.a-login-method-row { display: flex; align-items: center; justify-content: space-between; margin-top: 12px; padding-top: 10px; border-top: 1px solid var(--l-separator); font-size: 12px; color: var(--l-secondary); font-weight: 500; }
+.a-login-sheet .a-login-method-row select {
+  border: 0 !important; outline: 0; background: transparent !important; color: var(--l-blue) !important; font-size: 14px; font-weight: 600;
+  padding: 4px 2px 4px 12px; text-align: right; box-shadow: none !important; -webkit-backdrop-filter: none !important; backdrop-filter: none !important;
+}
+.a-login-card.a-login-remember {
+  margin-top: 12px; padding: 0 15px; height: 66px; display: flex; align-items: center; gap: 12px; cursor: pointer; position: relative;
+}
+.a-login-icon { width: 36px; height: 36px; border-radius: 11px; display: inline-flex; align-items: center; justify-content: center; flex: none; }
+.a-login-icon svg { width: 20px; height: 20px; stroke-width: 2; }
+.a-login-remember-copy { flex: 1; min-width: 0; }
+.a-login-remember-copy strong { display: block; font-size: 16px; line-height: 21px; font-weight: 620; letter-spacing: -0.01em; color: var(--l-text); }
+.a-login-remember-copy small { display: block; margin-top: 1px; font-size: 12px; line-height: 17px; color: var(--l-secondary); font-weight: 450; }
+.a-login-sheet #loginRememberMe { position: absolute; opacity: 0 !important; width: 1px !important; height: 1px !important; margin: 0 !important; padding: 0 !important; pointer-events: none; }
+.a-login-sheet .a-switch { width: 51px; height: 31px; padding: 2px; border-radius: 16px; background: var(--l-fill-strong); flex: none; transition: background-color .2s ease; display: block; }
+.a-login-sheet .a-switch i { display: block; width: 27px; height: 27px; border-radius: 50%; background: #fff; box-shadow: 0 2px 5px rgba(0, 0, 0, .24), 0 0 0 .5px rgba(0, 0, 0, .05); transition: transform .2s cubic-bezier(.3, .8, .4, 1); }
+.a-login-sheet #loginRememberMe:checked + .a-switch { background: var(--l-green); }
+.a-login-sheet #loginRememberMe:checked + .a-switch i { transform: translateX(20px); }
+.a-login-sheet #loginRememberMe:focus-visible + .a-switch { outline: 3px solid rgba(0, 122, 255, .38); outline-offset: 2px; }
+.a-login-sheet button.a-primary-login {
+  width: 100% !important; height: 54px !important; margin-top: 16px; padding: 0 !important; border: 0 !important; border-radius: 17px !important;
+  background: var(--l-blue) !important; color: #fff !important; font-size: 17px; font-weight: 650; letter-spacing: -0.01em;
+  box-shadow: 0 7px 18px rgba(0, 122, 255, 0.23) !important; cursor: pointer; text-shadow: none !important;
+}
+.a-login-sheet button.a-primary-login:active, .a-login-sheet button.a-secondary-login:active { transform: scale(.985); }
+.a-login-sheet button.a-secondary-login {
+  width: 100% !important; height: 50px !important; margin-top: 10px; padding: 0 !important; border: 0 !important; border-radius: 16px !important;
+  background: var(--l-blue-soft) !important; color: var(--l-blue) !important; display: flex; align-items: center; justify-content: center; gap: 7px;
+  font-size: 15px; font-weight: 600; letter-spacing: -0.005em; box-shadow: none !important; cursor: pointer; text-shadow: none !important;
+}
+.a-login-sheet button.a-secondary-login svg { width: 18px; height: 18px; stroke-width: 2; }
+.a-login-sheet button.a-secondary-login span { color: inherit; }
+.a-privacy-note { display: flex; align-items: center; justify-content: center; gap: 5px; margin: 15px 0 0; color: var(--l-tertiary); font-size: 11.5px; line-height: 16px; font-weight: 450; }
+.a-privacy-note svg { width: 13px; height: 13px; stroke-width: 2; }
+html[data-ufi-ui="apple"] .a-login-sheet button[disabled] { opacity: .55; cursor: wait; pointer-events: none; }
+.a-login-sheet button.a-primary-login[aria-busy="true"] { position: relative; color: transparent !important; }
+.a-login-sheet button.a-primary-login[aria-busy="true"]::after {
+  content: ""; position: absolute; left: 50%; top: 50%; width: 21px; height: 21px; margin: -12.5px 0 0 -12.5px;
+  border-radius: 50%; border: 2.5px solid rgba(255, 255, 255, .35); border-top-color: #fff; animation: a-login-spin .75s linear infinite;
+}
+@keyframes a-login-spin { to { transform: rotate(360deg); } }
+html[data-ufi-ui="apple"] .a-login-sheet .a-hidden { display: none !important; }
+@media (max-height: 690px) {
+  .a-login-app-icon { width: 54px; height: 54px; border-radius: 15px; margin-bottom: 8px; }
+  .a-login-app-icon svg { width: 30px; height: 30px; }
+  .a-login-card { margin-top: 13px; }
+  .a-login-card.a-login-remember { height: 58px; margin-top: 10px; }
+  .a-login-sheet button.a-primary-login { margin-top: 12px; height: 50px !important; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .a-login-sheet { animation: none; }
+  .a-login-sheet .a-switch, .a-login-sheet .a-switch i { transition: none; }
+}
+/* Tablets and desktops use a centered dialog, not a bottom sheet. */
+@media (min-width: 768px) {
+  html[data-ufi-ui="apple"] #tokenModal { align-items: center; padding: 24px; overflow: auto; }
+  .a-login-sheet {
+    width: min(560px, calc(100vw - 48px));
+    max-height: calc(100vh - 48px);
+    max-height: calc(100dvh - 48px);
+    margin: auto;
+    border: 1px solid rgba(60, 60, 67, 0.12);
+    border-radius: 30px;
+    box-shadow: 0 28px 80px rgba(0, 0, 0, 0.26), 0 2px 8px rgba(0, 0, 0, 0.08);
+  }
+  html[data-ufi-ui="apple"][data-ufi-theme="dark"] .a-login-sheet {
+    border-color: rgba(255, 255, 255, 0.10);
+    box-shadow: 0 32px 90px rgba(0, 0, 0, 0.62), 0 0 0 1px rgba(255, 255, 255, 0.035);
+  }
+  .a-login-sheet .a-grabber { display: none; }
+  .a-login-head { padding-top: 14px; }
+}

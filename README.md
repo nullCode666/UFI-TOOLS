@@ -1,5 +1,24 @@
 # 🧰 UFI-TOOLS
 
+> **本 fork（`nullCode666/UFI-TOOLS`，`http-server-version` 分支）当前为 `4.1.6-custom.16`**：
+> Web UI 已重做为 Apple 风格外壳（全部功能页面化、弹窗 sheet 化、操作前确认），
+> 后端未动。改动说明见 [CUSTOMIZATION.md](CUSTOMIZATION.md)，页面截图见 [docs/preview/](docs/preview/)，
+> 交互审查见 [docs/audit-report.json](docs/audit-report.json)。
+>
+> **待办**（按优先级）：
+> 1. `KanoAuth` 口令层默认关闭 + root socket 在 App 沙箱 → 局域网内任何人可调 `/api/root_shell`（唯一真实暴露面）
+> 2. `main.js` / `requests.js` 只有混淆产物，后端交互层不可维护
+> 3. `apple-ui.js` 单文件 1600+ 行；`apple-host.css` 与 `apple-ui.css` 中 101 条 legacy 覆盖规则为镜像，需同步维护
+> 4. 死代码：`handleLegacy()` / `triggerPluginStore()`；流量页一处 `data-legacy="DataManagement"` 漏改
+> 5. toggle 型路由（`#/smb` 等）仍渲染页面，与设置页 switch 风格不一致；概览快捷操作「频段与基站」仍跳页
+> 6. 移动端 tabbar 在非四大路由时无高亮
+> 7. 未验证：APN 页「查看」按钮在无头环境下不弹（原版 handler `initRequestData()` 返回 false），真机待确认；网络 ADB 功能 offline
+> 8. 三个 MutationObserver + 2s 轮询常驻；插件 observer 为 `subtree: true` 盯整个 `.container`
+> 9. `libs.versions.toml` 脏条目；`mainModule.kt` 错误 import 路径靠同包兜底
+>
+> ---
+
+
 > 一款面向某兴随身WIFI（F50/U30 Air）的多功能管理与扩展工具  
 > 支持远程管理、信号监控、系统控制、插件扩展等丰富功能  
 > 同时也提供其他某兴展锐Android手机/平板支持

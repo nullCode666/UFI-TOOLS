@@ -53,7 +53,7 @@
     loginLogout: '登录 / 退出', loginLogoutDesc: '管理当前浏览器会话', changeToken: '更改 UFI 口令',
     changeTokenDesc: '修改 UFI-TOOLS 自身的登录口令', changePwd: '更改设备管理密码', changePwdDesc: '同步修改原厂后台密码',
     accountGuest: '未登录', accountOnline: '已登录', accountExpired: '登录已失效', needLogin: '请先登录后再使用此功能',
-    bandSub: '锁频段 / 锁小区，免重启即时生效', vitalTemp: 'CPU 温度详情', vitalMem: '内存详情',
+    bandSub: '锁频段 / 锁小区，免重启即时生效', devMenu: '开发者菜单', devMenuDesc: 'TTYD / ADB 端口、iptables 放行、开机自动应用', terminal: '终端', terminalDesc: '浏览器里的 Shell（ttyd · 端口 1146）', terminalOff: '终端服务未运行。到「高级功能」里开启 TTYD 端口后再来。', vitalTemp: 'CPU 温度详情', vitalMem: '内存详情',
     toggleOn: '开启', toggleOff: '关闭', stateOn: '已开启', stateOff: '已关闭', legacyHint: '功能面板来自兼容层，关闭即返回概览',
     confirmTitle: '请确认', confirmCancel: '取消', confirmGo: '确认', toggleConfirmOn: '开启「{t}」？', toggleConfirmOff: '关闭「{t}」？',
     rebootBody: '重启过程中 Wi-Fi 会断开约 1 分钟，已连接的设备需要重新接入。', rebootGo: '立即重启',
@@ -105,7 +105,7 @@
     loginLogout: 'Sign in / Sign out', loginLogoutDesc: 'Manage this browser session', changeToken: 'Change UFI token',
     changeTokenDesc: 'Change the UFI-TOOLS application token', changePwd: 'Change admin password', changePwdDesc: 'Update the stock backend password too',
     accountGuest: 'Not signed in', accountOnline: 'Signed in', accountExpired: 'Session expired', needLogin: 'Sign in to use this feature',
-    bandSub: 'Lock band / cell, applies without a restart', vitalTemp: 'CPU temperature', vitalMem: 'Memory detail',
+    bandSub: 'Lock band / cell, applies without a restart', devMenu: 'Developer menu', devMenuDesc: 'TTYD / ADB ports, iptables rules, apply on boot', terminal: 'Terminal', terminalDesc: 'Shell in the browser (ttyd · port 1146)', terminalOff: 'The terminal service is not running. Enable the TTYD port under Advanced, then come back.', vitalTemp: 'CPU temperature', vitalMem: 'Memory detail',
     toggleOn: 'Turn On', toggleOff: 'Turn Off', stateOn: 'On', stateOff: 'Off', legacyHint: 'This panel comes from the compatibility layer; closing it returns to the overview',
     confirmTitle: 'Confirm', confirmCancel: 'Cancel', confirmGo: 'Confirm', toggleConfirmOn: 'Turn on “{t}”?', toggleConfirmOff: 'Turn off “{t}”?',
     rebootBody: 'Wi-Fi drops for about a minute while the device restarts; connected clients need to rejoin.', rebootGo: 'Restart now',
@@ -241,6 +241,7 @@
       <div class="d-section-label">${S.deviceControl}</div>
       <nav class="d-nav">
         <button class="d-nav-item" type="button" data-route="clients" title="${S.clients}" aria-label="${S.clients}">${ico('device')}<span>${S.clients}</span></button>
+        <button class="d-nav-item" type="button" data-route="terminal" title="${S.terminal}" aria-label="${S.terminal}">${ico('terminal')}<span>${S.terminal}</span></button>
         <button class="d-nav-item" type="button" data-route="at" title="${S.at}" aria-label="${S.at}">${ico('terminal')}<span>${S.at}</span></button>
         <button class="d-nav-item" type="button" data-route="tasks" title="${S.tasks}" aria-label="${S.tasks}">${ico('clock')}<span>${S.tasks}</span></button>
         <button class="d-nav-item" type="button" data-route="settings" title="${S.settings}" aria-label="${S.settings}">${ico('sliders')}<span>${S.settings}</span></button>
@@ -735,7 +736,7 @@
     light:         { btn: 'LIGHT',            modal: null, icon: 'bolt',    title: () => S.indicator,     sub: () => S.indicatorDesc,     toggle: true },
     nfc:           { btn: 'NFC',              modal: null, icon: 'signal',  title: () => S.nfc,           sub: () => S.nfcDesc,           toggle: true },
     // dialogs that used to open as sheets from a list row
-    advance:       { btn: 'ADVANCE',          modal: '#advanceModal',       icon: 'shield',  title: () => S.advanced,      sub: () => S.advancedDesc },
+    advance:       { btn: 'ADVANCE',          modal: '#advanceModal',       icon: 'shield',  title: () => S.advanced,      sub: () => S.advancedDesc, tools: [{ route: 'devMenu', label: () => S.devMenu }] },
     bgTheme:       { btn: 'BG_SETTING',       modal: '#bgSettingModal',     icon: 'sun',     title: () => S.bgTheme,       sub: () => S.bgThemeDesc },
     scheduleReboot:{ btn: 'SCHEDULE_REBOOT',  modal: '#scheduleRebootModal', icon: 'clock',  title: () => S.scheduleReboot, sub: () => S.scheduleRebootDesc },
     changeToken:   { btn: 'CHANGETOKEN',      modal: '#changeTokenModal',   icon: 'key',     title: () => S.changeToken,   sub: () => S.changeTokenDesc },
@@ -746,6 +747,10 @@
     lanSpeed:      { btn: 'SpeedTestBtn',      modal: '#speedTestModal',     icon: 'speed',   title: () => S.lanSpeed,      sub: () => S.lanSpeedDesc },
     // a page block (not a dialog): the always-on band / cell lock panels of the legacy grid
     band:          { block: '.band-lock-container, .freq-lock-container', icon: 'antenna', title: () => S.bands, sub: () => S.bandSub, toggleRow: 'cellular' },
+    // the ttyd web shell: a legacy page block that main.js fills once the service is up
+    terminal:      { block: '#TTYD', icon: 'terminal', title: () => S.terminal, sub: () => S.terminalDesc, emptyText: () => S.terminalOff },
+    // the developer menu (ttyd / adb tcp port, iptables) has no standalone legacy button; open its dialog directly
+    devMenu:       { modal: '#TTYDModal', icon: 'sliders', title: () => S.devMenu, sub: () => S.devMenuDesc },
     plugins:       { btn: 'PLUGIN_SETTING',   modal: '#PluginModal',        icon: 'data',    title: () => S.manager,        sub: () => S.managerDesc },
     store:         { btn: 'plugin_store_btn', modal: '#plugin_store',       icon: 'grid',    title: () => S.store,          sub: () => S.storeDesc, tools: [{ route: 'plugins', label: () => S.manager }] },
     // destructive: page + confirmation sheet, never fire on click
@@ -811,6 +816,7 @@
           ${row(legacyTarget('smsForward'), 'message', 'green', S.smsForward)}
           </div>
           <div class="ua-section-label">${S.automation}</div><div class="ua-list">
+          ${row('data-route="terminal"', 'terminal', 'purple', S.terminal, S.terminalDesc)}
           ${row(legacyTarget('AT'), 'terminal', 'purple', S.at, S.atDesc)}
           ${row(legacyTarget('ADVANCE'), 'shield', 'orange', S.advanced, S.advancedDesc)}
           ${row(legacyTarget('ScheduledTaskManagement'), 'clock', 'blue', S.scheduled, S.scheduledDesc)}
@@ -1195,7 +1201,8 @@
 
   function adoptLegacyNode(page, el) {
     if (!el || legacyMount.contains(el)) return
-    if (savedLegacy && !savedLegacy.els.some(e => e.el === el)) unmountLegacy()
+    // a different page's nodes get put back first; the same page may adopt several blocks
+    if (savedLegacy && savedLegacy.page !== page) unmountLegacy()
     if (!savedLegacy) savedLegacy = { els: [], page }
     savedLegacy.els.push({ el, parent: el.parentElement, next: el.nextElementSibling })
     legacyMount.appendChild(el)
@@ -1271,8 +1278,25 @@
     // destructive actions never fire from navigation: the page shows the
     // consequence, the user confirms, and only then does the legacy button click.
     if (page.danger) return
+    if (!page.btn && page.modal) {
+      pendingLegacy = page
+      window.showModal(page.modal)
+      const el = document.querySelector(page.modal)
+      if (el) adoptLegacyNode(page, el)
+      pendingLegacy = null
+      return
+    }
     if (page.block) {
-      document.querySelectorAll(page.block).forEach(el => adoptLegacyNode(page, el))
+      const nodes = document.querySelectorAll(page.block)
+      nodes.forEach(el => adoptLegacyNode(page, el))
+      // a block the legacy code has not populated yet (ttyd not running) gets an inline empty state
+      const hasContent = Array.from(legacyMount.children).some(el => (el.textContent || '').trim() || el.querySelector('a, button, iframe, li'))
+      if (!nodes.length || !hasContent) {
+        const empty = document.createElement('p')
+        empty.className = 'ua-empty-state'
+        empty.textContent = page.emptyText ? page.emptyText() : ''
+        legacyMount.appendChild(empty)
+      }
       return
     }
     const btn = old(page.btn)
@@ -1338,7 +1362,7 @@
     advance: 'settings', tasks: 'settings', speed: 'settings', usb: 'settings',
     reboot: 'settings', scheduleReboot: 'settings', ota: 'settings', bgTheme: 'settings',
     changeToken: 'settings', changePwd: 'settings', plugins: 'settings', at: 'settings',
-    clients: 'device', data: 'flow', history: 'flow', lanSpeed: 'flow'
+    clients: 'device', data: 'flow', history: 'flow', lanSpeed: 'flow', devMenu: 'advance'
   }
   const routeLabel = key => {
     if (key === 'settings') return S.settings

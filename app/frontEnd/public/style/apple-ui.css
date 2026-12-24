@@ -979,3 +979,6 @@
 .health-item:hover, .d-vital:hover { background: var(--fill); }
 .health-item:focus-visible, .d-vital:focus-visible { outline: none; box-shadow: 0 0 0 3px var(--accent-ring, rgba(10,132,255,.35)); }
 .ua-switch-list { margin-bottom: 16px; }
+
+/* ---- Empty state for block pages (e.g. terminal before ttyd is up) ---- */
+.ua-empty-state { margin: 8px 2px; padding: 22px 20px; border-radius: 16px; background: var(--card); box-shadow: inset 0 0 0 1px var(--card-ring); color: var(--secondary); font-size: 14px; line-height: 1.5; text-align: center; }

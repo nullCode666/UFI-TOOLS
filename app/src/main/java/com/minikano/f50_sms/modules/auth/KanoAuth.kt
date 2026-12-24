@@ -15,6 +15,8 @@ object KanoAuth {
     val PREF_LOGIN_TOKEN = "login_token"
     val PREF_TOKEN_ENABLED = "login_token_enabled"
     val REQUEST_SECRET_KEY = "minikano_kOyXz0Ciz4V7wR0IeKmJFYFQ20jd"
+    // frontends stamp every request with Date.now(); ±5 min tolerates device clock drift
+    private const val TIMESTAMP_WINDOW_MS = 5 * 60 * 1000L
 
     val apiWhiteListExact: Set<String> = setOf(
             "/api/get_custom_head",
@@ -68,6 +70,12 @@ object KanoAuth {
         }
 
         val clientTimestamp = timestampStr.toLongOrNull() ?: return false
+        // reject stale or far-future timestamps so a captured signature cannot be replayed later
+        val skew = kotlin.math.abs(System.currentTimeMillis() - clientTimestamp)
+        if (skew > TIMESTAMP_WINDOW_MS) {
+            KanoLog.w("UFI_TOOLS_LOG_KanoAuth") { "签名时间戳超出窗口: skew=${skew}ms" }
+            return false
+        }
         //如果是反向代理，则不要进行path过滤
         val signTarget =
             if (uriForAuth == "/api/proxy" || uriForAuth.startsWith("/api/proxy/")) {

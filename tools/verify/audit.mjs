@@ -1,7 +1,7 @@
 // Interaction / UX audit against apple-pc-design + apple-app-design checklists.
 // Usage: node audit.mjs <cdpPort> <baseUrl> <outDir>
 import fs from 'node:fs';
-const [PORT, BASE, OUT] = [process.argv[2] || '9333', process.argv[3] || 'http://127.0.0.1:8766/', process.argv[4] || '/tmp/ufi-apk/audit'];
+const [PORT, BASE, OUT] = [process.argv[2] || '9333', process.argv[3] || 'http://127.0.0.1:8766/', process.argv[4] || 'docs/audit-out'];
 fs.mkdirSync(OUT, { recursive: true });
 const sleep = ms => new Promise(r => setTimeout(r, ms));
 const R = [];
@@ -20,7 +20,7 @@ const click = async (x, y) => { await send('Input.dispatchMouseEvent', { type: '
 const wheel = async (x, y, dy) => send('Input.dispatchMouseEvent', { type: 'mouseWheel', x, y, deltaX: 0, deltaY: dy });
 const vp = (w, h, mobile = false, dsf = 1) => send('Emulation.setDeviceMetricsOverride', { width: w, height: h, deviceScaleFactor: dsf, mobile });
 const shadow = `document.getElementById('ufiAppleApp').shadowRoot`;
-const center = async sel => ev(`(function(){var e=${shadow}.querySelector(${JSON.stringify(sel)});if(!e)return null;var r=e.getBoundingClientRect();return {x:r.left+r.width/2,y:r.top+r.height/2,w:r.width,h:r.height};})()`);
+const center = async sel => ev(`(function(){var e=${shadow}.querySelector(${JSON.stringify(sel)});if(!e)return null;e.scrollIntoView({block:'center'});var r=e.getBoundingClientRect();return {x:r.left+r.width/2,y:r.top+r.height/2,w:r.width,h:r.height};})()`);
 const go = async (h, w = 2500) => { await ev(`location.hash=${JSON.stringify(h)};'ok'`); await sleep(w); };
 
 await send('Runtime.enable'); await send('Network.setCacheDisabled', { cacheDisabled: true }); await send('Emulation.setFocusEmulationEnabled', { enabled: true }).catch(() => {});
@@ -53,14 +53,14 @@ await ev(`(function(){var b=${shadow}.querySelector('.d-nav-item[data-route="flo
 await key('Enter', 'Enter', 13); await sleep(900);
 rec('keyboard', 'Enter on sidebar item navigates', (await ev('location.hash')) === '#/flow', await ev('location.hash'));
 // Esc on a page with a sheet closes it
-await go('#/smb', 2500);
-const sw = await center('.ua-desktop [data-action="legacy-toggle"]'); if (sw) await click(sw.x, sw.y); await sleep(500);
+await go('#/settings', 2500);
+const sw = await center('.ua-desktop .switch[data-switch="smb"]'); if (sw) await click(sw.x, sw.y); await sleep(500);
 const sheetOpen = await ev(`!!${shadow}.querySelector('.ua-confirm-sheet')`);
 await key('Escape', 'Escape', 27); await sleep(300);
 rec('keyboard', 'Esc closes the confirmation sheet', sheetOpen && !(await ev(`!!${shadow}.querySelector('.ua-confirm-sheet')`)));
 // Tab is trapped inside the sheet
-await go('#/smb', 2000);
-const sw2 = await center('.ua-desktop [data-action="legacy-toggle"]'); if (sw2) await click(sw2.x, sw2.y); await sleep(500);
+await go('#/settings', 2000);
+const sw2 = await center('.ua-desktop .switch[data-switch="smb"]'); if (sw2) await click(sw2.x, sw2.y); await sleep(500);
 const inSheet = [];
 for (let i = 0; i < 6; i++) { await key('Tab', 'Tab', 9); await sleep(50); inSheet.push(await ev(`(function(){var a=document.activeElement;while(a&&a.shadowRoot&&a.shadowRoot.activeElement)a=a.shadowRoot.activeElement;return a?!!a.closest('.ua-confirm-sheet'):false;})()`)); }
 rec('keyboard', 'Tab stays inside the open sheet', inSheet.every(Boolean), inSheet.join(','));

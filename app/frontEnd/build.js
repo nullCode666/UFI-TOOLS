@@ -5,7 +5,10 @@ const JavaScriptObfuscator = require('javascript-obfuscator');
 const isDebug = process.argv.includes('--debug');
 const inputDir = path.resolve(__dirname, 'public');
 const outputDir = path.resolve(__dirname, '../src/main/assets/');
-const obfuscateJsFiles = ['requests.js','main.js']
+// main.js / requests.js ship as the obfuscated artifacts recovered from the device
+// build (upstream source was never published for custom.2+). Re-obfuscating them
+// doubles their size for no gain, so nothing is obfuscated at build time.
+const obfuscateJsFiles = []
 
 const obfuscateOptions = {
     compact: true,

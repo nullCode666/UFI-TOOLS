@@ -201,7 +201,7 @@
           <div class="section-head"><h2>${S.quick}</h2><button class="text-action" type="button" data-action="settings">${S.edit}</button></div>
           <div class="quick-card card">
             <button class="quick-item" type="button" data-action="data"><span class="quick-icon tone-blue">${ico('data')}</span><span>${S.flowMgmt}</span></button>
-            <button class="quick-item" type="button" data-route="cellular"><span class="quick-icon tone-orange">${ico('antenna')}</span><span>${S.bands}</span></button>
+            <button class="quick-item quick-toggle" type="button" data-switch="cellular" role="switch" aria-checked="false"><span class="quick-icon tone-orange">${ico('antenna')}</span><span>${S.bands}</span><i class="quick-state" aria-hidden="true"></i></button>
             <button class="quick-item" type="button" data-route="sms"><span class="quick-icon tone-green">${ico('message')}</span><span>${S.sms}</span></button>
             <button class="quick-item" type="button" data-route="at"><span class="quick-icon tone-purple">${ico('terminal')}</span><span>${S.at}</span></button>
           </div>
@@ -273,7 +273,7 @@
           <div class="d-card-title"><h2>${S.quick}</h2><button class="text-action" type="button" data-action="settings">${S.edit}</button></div>
           <div class="d-quick-grid">
             <button class="d-quick-item" type="button" data-action="data"><span class="quick-icon tone-blue">${ico('data')}</span><span>${S.flowMgmt}</span></button>
-            <button class="d-quick-item" type="button" data-route="cellular"><span class="quick-icon tone-orange">${ico('antenna')}</span><span>${S.bands}</span></button>
+            <button class="d-quick-item quick-toggle" type="button" data-switch="cellular" role="switch" aria-checked="false"><span class="quick-icon tone-orange">${ico('antenna')}</span><span>${S.bands}</span><i class="quick-state" aria-hidden="true"></i></button>
             <button class="d-quick-item" type="button" data-route="sms"><span class="quick-icon tone-green">${ico('message')}</span><span>${S.sms}</span></button>
             <button class="d-quick-item" type="button" data-route="at"><span class="quick-icon tone-purple">${ico('terminal')}</span><span>${S.at}</span></button>
             <button class="d-quick-item" type="button" data-route="speed"><span class="quick-icon tone-blue">${ico('speed')}</span><span>${S.speed}</span></button>
@@ -294,7 +294,7 @@
         </section>
         <section class="ua-plugin-slot d-plugin-slot" aria-label="${S.pluginsExt}"><slot name="ua-plugins-d"></slot></section>
       </div>
-      <footer class="d-footnote">"><span><i></i>${S.liveSync} · ${S.brand} 4.1.6-custom.16</span><span data-bind="footerModel">${S.brand}</span></footer>
+      <footer class="d-footnote"><span><i></i>${S.liveSync} · ${S.brand} <span data-bind="appVer"></span></span><span data-bind="footerModel">${S.brand}</span></footer>
     </main>`
 
   shadow.innerHTML = `<link rel="stylesheet" href="/style/apple-ui.css">${ICONS}<div class="ua-mobile">${homeTemplate}</div><div class="ua-desktop">${desktopTemplate}</div>`
@@ -427,7 +427,7 @@
     const model = d.nickname || d.model || 'UFI'
     setText('model', String(model))
     document.querySelectorAll('.a-login-device-name').forEach(el => { el.textContent = String(model) })
-    setText('footerModel', `${model} · ${d.cr_version || '4.1.6-custom.16'}`)
+    setText('footerModel', d.cr_version ? `${model} · ${d.cr_version}` : model)
     const clients = n(d.wifi_access_sta_num)
     setText('clientsText', clients === null ? S.sampleNote : (lang === 'zh' ? `随身 Wi‑Fi · ${clients} 台设备在线` : `Portable Wi-Fi · ${clients} client${clients === 1 ? '' : 's'} online`))
     setText('desktopSubtitle', lang === 'zh' ? '实时掌握网络与设备状态' : 'Live network and device status')
@@ -749,7 +749,7 @@
   const LEGACY_KEYS = Object.keys(LEGACY_PAGES)
   const legacyTarget = id => {
     const key = LEGACY_KEYS.find(k => LEGACY_PAGES[k].btn === id)
-    if (!key) return `data-legacy="${id}"`
+    if (!key) return `data-route=""` // unknown ids are not wired anywhere; keeps row() a plain link
     // single-state features stay on the list as a switch; nothing to navigate to
     return LEGACY_PAGES[key].toggle ? `data-switch="${key}"` : `data-route="${key}"`
   }
@@ -767,7 +767,7 @@
           ${row(legacyTarget('DataUsageHistory'), 'chart', 'green', S.history, S.historyDesc)}
           ${row(legacyTarget('CellularSpeedTestBtn'), 'speed', 'orange', S.cellSpeed, S.cellSpeedDesc)}
           ${row(legacyTarget('SpeedTestBtn'), 'speed', 'purple', S.lanSpeed, S.lanSpeedDesc)}
-          </div><button class="ua-primary" type="button" data-legacy="DataManagement">${ico('data')}<span>${S.flowMgmt}</span></button>`
+          </div><button class="ua-primary" type="button" data-route="data">${ico('data')}<span>${S.flowMgmt}</span></button>`
       })
       return
     }
@@ -828,7 +828,7 @@
           <div class="ua-section-label">${S.appearance}</div><div class="ua-list">
           <div class="ua-row" style="cursor:default">${`<span class="ua-row-icon tone-blue">${ico(getThemePref() === 'dark' ? 'moon' : 'sun')}</span>`}<span class="ua-row-copy"><strong>${S.theme}</strong><small>${S.themeDesc}</small></span></div>
           <div class="ua-theme-options"><button class="ua-theme-option" type="button" data-theme-choice="auto">${S.themeAuto}</button><button class="ua-theme-option" type="button" data-theme-choice="light">${S.themeLight}</button><button class="ua-theme-option" type="button" data-theme-choice="dark">${S.themeDark}</button></div>
-          </div><p class="ua-note">${S.brand} 4.1.6-custom.16 · Apple-style UI</p>`
+          </div><p class="ua-note">${S.brand} <span data-bind="appVer"></span></p>`
       })
       applyTheme()
       return
@@ -848,20 +848,14 @@
     })
   }
 
-  async function triggerPluginStore(managerOnly = false) {
-    if (!requireLogin()) return
-    closeSheets()
-    old('PLUGIN_SETTING')?.click()
-    if (managerOnly) return
-    await waitForLegacyVisible('PluginModal')
-    old('plugin_store_btn')?.click()
-  }
+
 
   /* ------------------------------------------------------------------
      Real pages. Primary destinations share the URL hash, preserve the
      persistent navigation, and never open as modal sheets.
      ------------------------------------------------------------------ */
-  const ROUTES = ['overview', 'flow', 'device', 'settings', 'proxy', ...LEGACY_KEYS]
+  // toggles live on the settings list as switches (and on the overview tile); they have no page
+  const ROUTES = ['overview', 'flow', 'device', 'settings', 'proxy', ...LEGACY_KEYS.filter(k => !LEGACY_PAGES[k].toggle)]
   function parseRoute() {
     const match = String(location.hash || '').match(/^#\/([a-z]+)/i)
     const route = match ? match[1].toLowerCase() : 'overview'
@@ -976,13 +970,11 @@
     if (route === 'settings') return { title: S.settings, subtitle: S.settingsPageDesc, content: settingsGroups(), desktopClass: 'ua-settings-page' }
     if (route === 'proxy') return { title: S.proxyControl, subtitle: S.proxyPageDesc, content: proxyPlaceholder(), desktopClass: 'ua-proxy-page' }
     const legacy = LEGACY_PAGES[route]
-    if (legacy) return { title: legacy.title(), subtitle: legacy.sub(), content: legacy.toggle ? togglePageContent(legacy) : legacy.danger ? dangerPageContent(legacy) : legacyPageContent(), desktopClass: 'ua-legacy-page' }
+    if (legacy) return { title: legacy.title(), subtitle: legacy.sub(), content: legacy.danger ? dangerPageContent(legacy) : legacyPageContent(), desktopClass: 'ua-legacy-page' }
     return null
   }
 
-  function togglePageContent(page) {
-    return `<div class="ua-toggle-wrap"><article class="ua-panel ua-toggle-card"><span class="ua-row-icon tone-orange ua-toggle-glyph">${ico(page.icon)}</span><div class="ua-toggle-copy"><span class="ua-overline">${esc(page.sub())}</span><strong data-bind="toggleState">${S.statusUnknown}</strong></div><button class="ua-primary ua-toggle-btn" type="button" data-action="legacy-toggle">${S.toggleOn}</button></article><p class="ua-note">${S.legacyHint}</p></div>`
-  }
+
   function dangerPageContent(page) {
     const isShutdown = page.danger === 'shutdown'
     return `<div class="ua-toggle-wrap"><article class="ua-panel ua-toggle-card ua-danger-card"><span class="ua-row-icon tone-red ua-toggle-glyph">${ico(page.icon)}</span><div class="ua-toggle-copy"><span class="ua-overline">${esc(page.sub())}</span><p class="ua-danger-body">${esc(isShutdown ? S.shutdownBody : S.rebootBody)}</p><small class="ua-danger-hint">${S.dangerHint}</small></div><button class="ua-primary ua-toggle-btn ua-danger-btn" type="button" data-action="legacy-danger">${esc(isShutdown ? S.shutdownGo : S.rebootGo)}</button></article></div>`
@@ -993,12 +985,7 @@
       : ''
     return `${tools}<div class="ua-legacy-slot">${withSlot ? '<slot name="ua-legacy"></slot>' : ''}</div>`
   }
-  function updateToggleState(page) {
-    const btn = page && old(page.btn); if (!btn) return
-    const on = /active/.test(btn.style.backgroundColor || '')
-    $$('[data-bind="toggleState"]').forEach(el => { el.textContent = on ? S.stateOn : S.stateOff; el.classList.toggle('is-on', on) })
-    $$('[data-action="legacy-toggle"]').forEach(el => { el.textContent = on ? S.toggleOff : S.toggleOn })
-  }
+
   function syncSwitches() {
     LEGACY_KEYS.forEach(key => {
       const page = LEGACY_PAGES[key]; if (!page.toggle) return
@@ -1020,7 +1007,7 @@
       title: page.title(), glyph: page.icon, tone: on ? 'orange' : 'blue',
       message: (on ? S.toggleConfirmOff : S.toggleConfirmOn).replace('{t}', page.title()),
       confirmLabel: on ? S.toggleOff : S.toggleOn,
-      returnFocusTo: invoker && invoker.classList.contains('switch') ? invoker : (invoker && invoker.querySelector('.switch')) || invoker,
+      returnFocusTo: invoker && invoker.classList.contains('switch') ? invoker : (invoker && invoker.querySelector('.switch')) || invoker || null,
       onConfirm: () => { btn.click(); setTimeout(() => { syncSwitches(); updateData() }, 1500) }
     })
   }
@@ -1051,14 +1038,17 @@
       Promise.resolve(onConfirm && onConfirm()).catch(() => {}).finally(() => closeSheets())
     })
     portal.appendChild(overlay)
-    manageSheetFocus(overlay, returnFocusTo, overlay.querySelector('[data-ua-close]'))
+    manageSheetFocus(overlay, returnFocusTo, overlay.querySelector('button[data-ua-close]'))
     return overlay
   }
   // Shared focus management for every sheet: move focus in, keep Tab inside, restore on close.
   function manageSheetFocus(overlay, returnFocusTo, firstTarget) {
     const previouslyFocused = returnFocusTo || document.activeElement
     const focusables = () => Array.from(overlay.querySelectorAll('button, [href], input, select, textarea, [tabindex]:not([tabindex="-1"])')).filter(el => !el.disabled && el.offsetParent !== null)
-    setTimeout(() => { const f = firstTarget || focusables()[0]; f && f.focus() }, 30)
+    setTimeout(() => {
+      const f = (firstTarget && firstTarget.focus && focusables().includes(firstTarget)) ? firstTarget : focusables()[0]
+      if (f) f.focus({ preventScroll: true })
+    }, 30)
     const onKey = event => {
       if (event.key !== 'Tab') return
       const list = focusables(); if (!list.length) return
@@ -1267,9 +1257,8 @@
       if (typeof nativeShowModal === 'function') nativeShowModal.call(window, '#tokenModal')
       return
     }
-    // toggles and destructive actions never fire from navigation: the page
-    // shows state, the user confirms, and only then does the legacy button click.
-    if (page.toggle) { updateToggleState(page); return }
+    // destructive actions never fire from navigation: the page shows the
+    // consequence, the user confirms, and only then does the legacy button click.
     if (page.danger) return
     const btn = old(page.btn)
     pendingLegacy = page
@@ -1354,16 +1343,19 @@
     const back = route === 'proxy' ? `<button class="ua-back" type="button" data-action="back" aria-label="${S.back}">${ico('chevron')}</button>` : ''
     const legacyBack = LEGACY_PAGES[route] ? `<button class="ua-back" type="button" data-action="back" aria-label="${S.back}">${ico('chevron')}</button>` : ''
     const b = back || legacyBack
-    return `<div class="ua-route-scroll"><header class="ua-page-header${b ? ' has-back' : ''}">${b}<div>${crumbs(route) || `<span class="brand-kicker">${S.brand}</span>`}<h1 tabindex="-1">${esc(meta.title)}</h1><p>${esc(meta.subtitle)}</p></div></header><div class="ua-route-content">${meta.content}</div><p class="ua-note">${S.brand} 4.1.6-custom.16</p></div>`
+    return `<div class="ua-route-scroll"><header class="ua-page-header${b ? ' has-back' : ''}">${b}<div>${crumbs(route) || `<span class="brand-kicker">${S.brand}</span>`}<h1 tabindex="-1">${esc(meta.title)}</h1><p>${esc(meta.subtitle)}</p></div></header><div class="ua-route-content">${meta.content}</div><p class="ua-note">${S.brand} <span data-bind="appVer"></span></p></div>`
   }
   function desktopPageShell(meta, route) {
     const action = route === 'proxy' ? '' : `<button class="d-proxy-btn" type="button" data-route="proxy">${ico('globe')}<span>${S.proxy}</span></button>`
-    return `<header class="d-head"><div>${crumbs(route)}<h1 tabindex="-1">${esc(meta.title)}</h1><p>${S.brand} · ${esc(meta.subtitle)}</p></div><div class="d-actions"><span class="d-sync"><i></i>${S.onlineNow}</span>${action}</div></header><div class="ua-route-content ua-desktop-content ${meta.desktopClass}">${meta.content}</div><footer class="d-footnote"><span><i></i>${S.liveSync} · ${S.brand} 4.1.6-custom.16</span><span data-bind="footerModel">${S.brand}</span></footer>`
+    return `<header class="d-head"><div>${crumbs(route)}<h1 tabindex="-1">${esc(meta.title)}</h1><p>${S.brand} · ${esc(meta.subtitle)}</p></div><div class="d-actions"><span class="d-sync"><i></i>${S.onlineNow}</span>${action}</div></header><div class="ua-route-content ua-desktop-content ${meta.desktopClass}">${meta.content}</div><footer class="d-footnote"><span><i></i>${S.liveSync} · ${S.brand} <span data-bind="appVer"></span></span><span data-bind="footerModel">${S.brand}</span></footer>`
   }
 
   function renderRoute(route = parseRoute(), options = {}) {
     if (savedLegacy && currentRoute !== route) unmountLegacy()
-    if (!ROUTES.includes(route)) route = 'overview'
+    if (!ROUTES.includes(route)) {
+      route = 'overview'
+      if (location.hash && location.hash.length > 2) history.replaceState(null, '', location.pathname + location.search)
+    }
     if (currentRoute !== route) previousRoute = currentRoute
     currentRoute = route
     $$('.tab').forEach(tab => {
@@ -1439,19 +1431,6 @@
     if (action === 'device') return navigate('device')
     if (action === 'settings') return navigate('settings')
     if (action === 'back') return navigate(previousRoute && previousRoute !== currentRoute ? previousRoute : 'overview')
-    if (action === 'legacy-toggle') {
-      const page = LEGACY_PAGES[currentRoute]; if (!page || !page.toggle) return
-      const btn = old(page.btn); if (!btn) return
-      const on = /active/.test(btn.style.backgroundColor || '')
-      confirmSheet({
-        title: page.title(), glyph: page.icon, tone: on ? 'orange' : 'blue',
-        message: (on ? S.toggleConfirmOff : S.toggleConfirmOn).replace('{t}', page.title()),
-        confirmLabel: on ? S.toggleOff : S.toggleOn,
-        returnFocusTo: element,
-        onConfirm: () => { btn.click(); setTimeout(() => updateToggleState(page), 1500) }
-      })
-      return
-    }
     if (action === 'legacy-danger') {
       const page = LEGACY_PAGES[currentRoute]; if (!page || !page.danger) return
       const btn = old(page.btn); if (!btn) return
@@ -1481,13 +1460,7 @@
     }
   }
 
-  async function handleLegacy(id) {
-    const allowedWithoutLogin = ['OTA']
-    if (!allowedWithoutLogin.includes(id) && !requireLogin()) return
-    closeSheets()
-    const el = old(id)
-    if (el) el.click()
-  }
+
 
   shadow.addEventListener('click', event => {
     const themeBtn = event.target.closest('[data-theme-choice]')
@@ -1502,8 +1475,6 @@
     if (routeEl) { event.preventDefault(); navigate(routeEl.dataset.route); return }
     const actionEl = event.target.closest('[data-action]')
     if (actionEl) { event.preventDefault(); void handleAction(actionEl.dataset.action, actionEl); return }
-    const legacyEl = event.target.closest('[data-legacy]')
-    if (legacyEl) { event.preventDefault(); void handleLegacy(legacyEl.dataset.legacy); return }
     const tab = event.target.closest('[data-tab]')
     if (tab) {
       event.preventDefault()
@@ -1522,6 +1493,8 @@
 
   applyTheme()
   updateData()
+  // footers show the running backend's version, never a hard-coded string
+  fetch('/api/version_info').then(r => r.json()).then(v => { setText('appVer', v && v.app_ver ? v.app_ver : '') }).catch(() => {})
   mirrorAuth()
   renderRoute(parseRoute(), { animate: false })
   setInterval(syncSwitches, 2000)
